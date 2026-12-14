@@ -7422,6 +7422,10 @@ class Course {
     this.app = app;
     this.chapters = COURSE_CHAPTERS;
     const s = U.storage.get('lts.course.progress') || {};
+    // the position is kept by chapter id, so adding chapters never moves a learner;
+    // saves from before that (no chId) predate the review quiz, which sits at index 25
+    if (Number.isInteger(s.ch) && !s.chId && s.ch >= 25) s.ch++;
+    if (s.chId) { const i = this.chapters.findIndex(c => c.id === s.chId); if (i >= 0) s.ch = i; }
     this.state = {
       ch: Number.isInteger(s.ch) ? Math.min(s.ch, this.chapters.length - 1) : 0,
       done: s.done || {},                 // taskKey → true
@@ -7438,7 +7442,7 @@ class Course {
   }
   // events for the mentor / game layer (mentor.js); never allowed to break the course
   emit(type, data) { try { if (this.app.mentor) this.app.mentor.on(type, data || {}); } catch (e) { console.warn('mentor', e); } }
-  save() { U.storage.set('lts.course.progress', this.state); if (this.app.sidebar) this.app.sidebar.refresh(); }
+  save() { if (this.chapter) this.state.chId = this.chapter.id; U.storage.set('lts.course.progress', this.state); if (this.app.sidebar) this.app.sidebar.refresh(); }
   get env() { return this.app.envs.course; }
   get term() { return this.env.term; }
   get chapter() { return this.chapters[this.state.ch]; }
@@ -9001,6 +9005,85 @@ diff -u -- expected.txt build/actual.txt
   ]
 });
 
+/* ---------------- 26. review quiz (the course's "בוחן וחזרה" unit) ---------------- */
+const PRJ = HOME + '/projects';
+const PRJ_MAIN = 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from Main");\n    }\n}\n';
+const PRJ_LOG = 'INFO Server started\nERROR Connection failed\nINFO User connected\nERROR File not found\nINFO Server stopped\n';
+function prjSetup(fs) {
+  sdir(fs, PRJ + '/logs'); sdir(fs, PRJ + '/backup');
+  sput(fs, PRJ + '/Main.java', PRJ_MAIN);
+  sput(fs, PRJ + '/notes.txt', 'remember: commit before the exam\n');
+  sput(fs, PRJ + '/draft.txt', 'old draft — not needed\n');
+  sput(fs, PRJ + '/.settings', 'theme=dark\n');
+  sput(fs, PRJ + '/logs/app.log', PRJ_LOG);
+}
+function prjHas(r, rel) { return !!r.fs.tryResolve(PRJ + '/' + rel, '/', ROOT_CRED, true); }
+chap({
+  id: 'quiz-review', lecture: 3, title: 'בוחן וחזרה — מבחן ההסמכה',
+  setup: prjSetup,
+  intro: `
+# בוחן וחזרה
+הבוחן מסכם את שלוש ההרצאות הראשונות: מושגי יסוד, ניווט וניהול קבצים, חיפוש ועיבוד מידע, הבנת פקודות, וכתיבת סקריפט.
+מבנה התיקיות לתרגול:
+\`\`\`
+/home/student/projects/
+    Main.java
+    notes.txt
+    draft.txt
+    .settings      (קובץ מוסתר)
+    logs/
+        app.log
+    backup/
+\`\`\`
+## טיפים למבחן
+| עיקרון | למה |
+| פקודה אחת לכל סעיף | כך מראים שיודעים בדיוק מה הכלי עושה |
+| נתיב יחסי = יחסית לתיקיית העבודה | \`pwd\` לפני שמתחילים |
+| מרכאות סביב \`"$1"\` ו-\`"$file"\` | שם עם רווח לא יתפצל |
+| \`>\` דורס, \`>>\` מוסיף | הבדל שחוזר בכל מבחן |
+| \`&&\` = רק אם הקודם הצליח | הידור ואז הרצה |
+`,
+  tasks: [
+    QZ('1', 'מושגי יסוד: מהם שני תפקידים מרכזיים של מערכת ההפעלה?', ['לנהל את משאבי המחשב (מעבד, זיכרון, קבצים, התקנים) ולבודד ולהגן בין תוכניות ומשתמשים', 'להדר תוכניות Java ולהריץ את הדפדפן', 'לעצב את שולחן העבודה ולשמור סיסמאות באינטרנט'], 1, 'מערכת ההפעלה מחלקת משאבים בין תוכניות, ומונעת מתוכנית אחת לפגוע באחרת או בקבצים של משתמש אחר.'),
+    QZ('2', 'מה ההבדל בין זיכרון RAM לבין אחסון SSD?', ['RAM מהיר ונמחק כשהמחשב כבה — שם רצות התוכניות; SSD איטי יותר אבל שומר את הקבצים גם בלי חשמל', 'אין הבדל, שניהם שומרים קבצים לתמיד', 'SSD מהיר יותר מ-RAM ולכן התוכניות רצות ממנו ישירות'], 1, 'RAM = זיכרון עבודה זמני ומהיר. SSD = אחסון קבוע.'),
+    QZ('3', 'מה עושה `sudo`, ומה דוגמה נכונה לשימוש בה?', ['מריצה פקודה אחת בהרשאות מנהל (root) — למשל `sudo apt install openjdk-21-jdk`', 'מעבירה לתיקיית הבית — למשל `sudo ~`', 'מוחקת את כל הקבצים של המשתמש — למשל `sudo clean`'], 1, 'sudo = "עשה זאת כמנהל" לפקודה אחת, אחרי אישור בסיסמה שלכם.'),
+    { id: '4', text: 'ניווט: עברו לתיקייה `~/projects` והציגו את הנתיב המלא של תיקיית העבודה.', hint: 'cd ואז הפקודה שמדפיסה את התיקייה הנוכחית.', check: H => H.inCwd('~/projects') && !!H.ok('pwd') },
+    { id: '5', text: 'הציגו את כל הקבצים ב-`projects`, כולל הקבצים המוסתרים.', hint: 'ls עם האפשרות של "all".', check: H => !!H.ok('ls', (e, f, o) => f.has('a') && (H.inCwd('~/projects') || o.some(x => /projects\/?$/.test(x)))) },
+    { id: '6', text: 'צרו בתוך `projects` תיקייה חדשה בשם `tests`.', hint: 'mkdir', check: H => H.isDir('~/projects/tests') },
+    { id: '7', text: 'העתיקו את `Main.java` לתיקייה `backup` — בנתיב **יחסי** (מתוך `projects`).', hint: 'cp מקור יעד, בלי / ובלי ~ בהתחלה.', check: H => H.isFile('~/projects/backup/Main.java') && !!H.ok('cp', (e, f, o) => o.length >= 2 && o.every(x => !/^[\/~]/.test(x))) },
+    { id: '8', text: 'שנו את השם של `notes.txt` ל-`readme.txt`.', hint: 'אותה פקודה שמעבירה קבצים.', check: H => H.isFile('~/projects/readme.txt') && !H.exists('~/projects/notes.txt') },
+    { id: '9', text: 'מחקו את הקובץ `draft.txt`.', hint: 'rm', check: H => !H.exists('~/projects/draft.txt') && !!H.ok('rm') },
+    { id: '10', text: 'הציגו את התוכן של `logs/app.log`.', hint: 'הפקודה שמדפיסה קובץ.', check: H => !!H.ok('cat', (e, f, o) => o.some(x => /app\.log$/.test(x))) },
+    { id: '11', text: 'מצאו את כל הקבצים שסיומתם `.java` בתיקייה הנוכחית ובכל תתי-התיקיות שלה.', hint: 'find . -name עם תבנית במרכאות.', check: H => !!H.ok('find', e => e.args.includes('-name') && e.args.some(a => a === '*.java')) },
+    { id: '12', text: 'הוסיפו לבעלים הרשאת הרצה על `Main.java`.', hint: 'chmod עם u ו-x.', check: H => { const m = H.mode('~/projects/Main.java'); return !!m && (parseInt(m, 8) & 0o100) !== 0; } },
+    { id: '13', text: 'חיפוש: הציגו את כל השורות ב-`app.log` שמכילות את המחרוזת `ERROR`.', hint: 'grep תבנית קובץ.', check: H => !!H.ok('grep', (e, f, o) => o.includes('ERROR') && o.some(x => /app\.log$/.test(x)) && !f.has('c') && !f.has('v')) },
+    { id: '14', text: 'ספרו כמה שורות יש בקובץ `app.log`.', hint: 'wc עם האפשרות של שורות.', check: H => !!H.ok('wc', (e, f, o) => f.has('l') && o.some(x => /app\.log$/.test(x))) },
+    { id: '15', text: 'שמרו את כל שורות ה-`ERROR` בקובץ חדש בשם `errors.txt` (באותה תיקייה של `app.log`).', hint: 'grep והפניה עם >.', check: H => H.read('~/projects/logs/errors.txt') === 'ERROR Connection failed\nERROR File not found\n' },
+    { id: '16', text: 'בעזרת **צינור** (Pipe), הציגו את **מספר** השורות שמכילות `ERROR`.', hint: 'grep ... | wc -l', check: H => /grep[^|]*ERROR[^|]*\|\s*wc\s+-l/.test(H.line) && !!H.ok('wc', (e, f) => f.has('l')) },
+    QZ('17', 'הבנת פקודות: מה עושה `ls -l`?', ['מציגה את הקבצים ברשימה מפורטת: הרשאות, בעלים, גודל ותאריך', 'מציגה רק את הקבצים הגדולים', 'מוחקת את הקבצים בתיקייה'], 1),
+    QZ('18', 'מה עושה `cp -r projects backup`?', ['מעתיקה את התיקייה projects עם כל התוכן שלה, כולל תתי-תיקיות, אל backup', 'מעבירה את projects ל-backup ומוחקת את המקור', 'מעתיקה רק את הקבצים שבראש התיקייה, בלי תתי-תיקיות'], 1, '`-r` = רקורסיבי: כל העץ.'),
+    QZ('19', "מה עושה `printf '%s\\n' \"Hello\" >> output.txt`?", ['מוסיפה את השורה Hello לסוף output.txt (ויוצרת אותו אם אינו קיים)', 'מוחקת את output.txt וכותבת בו Hello', 'מדפיסה Hello למסך בלבד'], 1, '`>>` מוסיף, `>` דורס.'),
+    QZ('20', 'מה עושה `chmod +x run.sh`?', ['מוסיפה הרשאת הרצה לקובץ, כך שאפשר להריץ אותו כ-`./run.sh`', 'מריצה את הסקריפט', 'מוחקת את הרשאות הקריאה'], 1),
+    QZ('21', 'מה עושה `javac Main.java && java Main`?', ['מהדרת את Main.java, ורק אם ההידור הצליח — מריצה את התוכנית', 'מריצה את שתי הפקודות במקביל', 'מריצה את java Main גם אם ההידור נכשל'], 1, '`&&` = רק אם הפקודה הקודמת הצליחה (קוד 0).'),
+    { id: '22', text: 'כתבו סקריפט: `~/projects/run.sh` שמקבל שם של קובץ Java כארגומנט. הוא שומר את הארגומנט במשתנה; בודק עם `if` אם הקובץ קיים; אם כן — מהדר אותו עם `javac`; אם לא — מדפיס `File not found` ומסיים בקוד 1. הסקריפט צריך לעבוד גם עם שמות שיש בהם רווחים. הבודק יריץ: `bash run.sh Main.java`, שם קובץ שלא קיים, וקובץ בתיקייה שיש רווח בשמה.',
+      hint: 'file="$1" · if [ -f "$file" ]; then javac "$file"; else echo "File not found"; exit 1; fi',
+      check: async H => {
+        const S = PRJ + '/run.sh', src = H.read(S);
+        if (!src || !/\bif\b/.test(src) || !/\bjavac\b/.test(src)) return false;
+        if (!/^\s*[A-Za-z_]\w*=["']?\$(1|\{1\})["']?\s*$/m.test(src)) return false;
+        // the script is graded, not the learner's JDK install: the throw-away copy always has javac
+        const jdk = fs => { if (!fs.tryResolve('/usr/bin/javac', '/', ROOT_CRED, true)) installJDK(fs); };
+        const fresh = fs => { jdk(fs); sput(fs, PRJ + '/Main.java', PRJ_MAIN, undefined, true); try { fs.unlink(PRJ + '/Main.class', '/', ROOT_CRED); } catch (e) { } };
+        const ok = await H.run('bash run.sh Main.java', { cwd: PRJ, before: fresh, timeout: 8000 });
+        if (ok.status !== 0 || !prjHas(ok, 'Main.class')) return false;
+        const miss = await H.run('bash run.sh "no such file.java"', { cwd: PRJ, timeout: 8000 });
+        if (miss.status !== 1 || !/File not found/.test(miss.out + miss.err)) return false;
+        const sp = await H.run('bash run.sh "my app/Main.java"', { cwd: PRJ, before: fs => { jdk(fs); sdir(fs, PRJ + '/my app'); sput(fs, PRJ + '/my app/Main.java', PRJ_MAIN); }, timeout: 8000 });
+        return sp.status === 0 && prjHas(sp, 'my app/Main.class');
+      } }
+  ]
+});
+
 /* ===================== content-4.js — lecture 4: program and process (chapters 26–29) ===================== */
 function liveProcs(H, re) { return H.procs.list().filter(p => !p.exited && re.test(p.args)); }
 function sleepers(H) { return liveProcs(H, /^sleep infinity$/); }
@@ -10191,6 +10274,45 @@ LESSONS['java-check'] = [
   'בשלב הבדיקה תבנו את `check-java.sh` — הבודק המלא. הוא משלב כל מה שלמדנו: ארגומנטים, בדיקות, הפניות, קודי יציאה. אתם מוכנים לזה. 💪'
 ];
 
+LESSONS['quiz-review'] = [
+  'נגה: ביט, ועדת הבטיחות לא תאשר כניסה לכור בלי מבחן הסמכה. תעשה איתם חזרה מהירה לפני.',
+  'הבוחן בודק חמישה דברים: מושגי יסוד, ניווט וניהול קבצים, חיפוש בקבצים, הבנת פקודות, וכתיבת סקריפט קטן. עוברים על כל אחד בקצרה 📝',
+  '## 1 · מושגי יסוד',
+  'מערכת ההפעלה היא **המנהלת של המחשב**: היא מחלקת את המעבד, הזיכרון והקבצים בין התוכניות, ושומרת שתוכנית אחת לא תפגע באחרת.',
+  '`RAM` הוא זיכרון העבודה: מהיר מאוד, אבל נמחק כשהמחשב כבה. `SSD` הוא האחסון: איטי יותר, אבל הקבצים נשמרים בו גם בלי חשמל.',
+  '`sudo` מריצה פקודה **אחת** בהרשאות מנהל. למשל, התקנת תוכנה: `sudo apt install openjdk-21-jdk`.',
+  '> מערכת ההפעלה = ניהול משאבים + בידוד והגנה. RAM = זמני ומהיר, SSD = קבוע. sudo = פקודה אחת כמנהל.',
+  '## 2 · ניווט וניהול קבצים',
+  { t: 'הכנתי לכם תיקיית חזרה קטנה. היכנסו אליה:', setup(fs) { sput(fs, PRACTICE + '/review/hello.txt', 'hi\n'); sput(fs, PRACTICE + '/review/.secret', 'shh\n'); sdir(fs, PRACTICE + '/review/box'); } },
+  '$ cd ~/practice/review',
+  'איפה אני? `pwd`. ומה יש כאן, כולל קבצים מוסתרים (אלה שמתחילים בנקודה)? `ls -a`:',
+  '$ ls -a',
+  'רואים את `.secret`? בלי `-a` הוא לא היה מופיע. `.` היא התיקייה הנוכחית, ו-`..` היא תיקיית האב — `cd ..` עולה אליה.',
+  { code: 'mkdir tests            יצירת תיקייה\ncp file box            העתקה (נתיב יחסי)\nmv old.txt new.txt     שינוי שם\nrm file                מחיקה\ncat file               הצגת תוכן\nfind . -name "*.java"  חיפוש לפי שם בכל העומק\nchmod u+x file         הרשאת הרצה לבעלים' },
+  'נסו העתקה בנתיב יחסי — בלי `/` ובלי `~` בהתחלה, יחסית למקום שבו אתם עומדים:',
+  { $: 'cp hello.txt box', ok: /^cp\s+(\.\/)?hello\.txt\s+(\.\/)?box\/?$/ },
+  '> נתיב יחסי מתחיל מתיקיית העבודה. `ls -a` מראה גם קבצים מוסתרים. `find . -name "*.java"` מחפש בכל העומק.',
+  '## 3 · חיפוש ועיבוד מידע',
+  { t: 'הנה יומן קטן לתרגול:', setup(fs) { sput(fs, PRACTICE + '/review/sys.log', 'OK boot\nFAIL disk\nOK net\nFAIL fan\nOK done\n'); } },
+  '`grep` מציגה רק שורות שמכילות טקסט. נסו:',
+  '$ grep FAIL sys.log',
+  'וכמה שורות יש בקובץ? `wc -l sys.log`. ואם רוצים **לספור** רק את שורות ה-FAIL — מחברים את שתיהן בצינור:',
+  { $: 'grep FAIL sys.log | wc -l', ok: /^grep\s+FAIL\s+sys\.log\s*\|\s*wc\s+-l$/ },
+  'ו-`grep FAIL sys.log > fails.txt` שומרת את השורות בקובץ במקום להציג אותן.',
+  '> `grep X f` = שורות עם X. `wc -l` = מספר שורות. `|` = הפלט של אחת נכנס לשנייה. `>` = לקובץ (דורס), `>>` = הוספה לסוף.',
+  '## 4 · הבנת פקודות',
+  'במבחן מבקשים גם **להסביר** פקודות. כמה שכדאי לזכור:',
+  { code: 'ls -l                    רשימה מפורטת: הרשאות, בעלים, גודל, תאריך\ncp -r src dst            העתקת תיקייה עם כל העץ שלה\nprintf \'%s\\n\' X >> f     הוספת שורה לסוף הקובץ\nchmod +x run.sh          הרשאת הרצה → ./run.sh\njavac A.java && java A   הרצה רק אם ההידור הצליח' },
+  '> `-r` = רקורסיבי. `&&` = רק אם הקודם הצליח (קוד 0). `+x` = מותר להריץ.',
+  '## 5 · סקריפט',
+  'הסקריפט במבחן מקבל שם של קובץ, בודק שהוא קיים, ופועל לפי התשובה. השלד:',
+  { code: '#!/bin/bash\nfile="$1"\nif [ -f "$file" ]; then\n    javac "$file"\nelse\n    echo "File not found"\n    exit 1\nfi' },
+  '`"$1"` הוא הארגומנט הראשון. `[ -f "$file" ]` בודק שזה קובץ קיים. `exit 1` = יציאה עם קוד כישלון.',
+  'והמרכאות סביב `"$file"` הן לא קישוט: בלעדיהן, שם כמו `my app/Main.java` מתפצל לשתי מילים והסקריפט נשבר.',
+  '> `file="$1"` · `if [ -f "$file" ]` · `exit 1` בכישלון · תמיד מרכאות סביב משתנים.',
+  'זהו, עברנו על הכול. במבחן תעבדו בתיקייה `~/projects`. בהצלחה! 🍀'
+];
+
 /* ===================== lessons-4.js — lecture 4: processes, jobs, signals and ProcessBuilder ===================== */
 
 LESSONS['process-model'] = [
@@ -10528,7 +10650,15 @@ const STORY_CH = {
       'נגה: זה הרגע הגדול של המערכה. אני לא מעלה את תוכנת הניווט לפני שיש שער איכות שבודק אותה בכל פעם.',
       'ביט: הידור, הרצה, השוואה לפלט צפוי — וסקריפט שיודע להגיד בדיוק מה נכשל. ואני אבדוק אותו בכל דרך שאני מכיר 😈'
     ],
-    done: ['שער האיכות שומר על הניווט 🛂', 'נגה: מערכה 3 הושלמה. הנתונים זורמים, והניווט מאומת.']
+    done: ['שער האיכות שומר על הניווט 🛂', 'נגה: הניווט מאומת. נשאר רק דבר אחד לפני שנמשיך: מבחן ההסמכה.']
+  },
+  'quiz-review': {
+    log: 'יומן התחנה · 23:00 — ועדת הבטיחות דורשת מבחן הסמכה לפני הכניסה לכור.',
+    brief: [
+      'נגה: לפני שאני נותנת לכם להתקרב לכור, אני חייבת לדעת שאתם שולטים בכל מה שלמדנו. זה מבחן ההסמכה של התחנה.',
+      'ביט: אל דאגה, זו חזרה על הכול: מושגים, ניווט, חיפוש, הבנת פקודות וסקריפט אחד קטן. אתם כבר יודעים את כל זה 💪'
+    ],
+    done: ['🎖 עברתם את מבחן ההסמכה!', 'נגה: מערכה 3 הושלמה. אתם מוסמכים — הכור מחכה לכם.']
   },
 
   /* ---------- מערכה 4 · הכור ---------- */
