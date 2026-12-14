@@ -366,6 +366,15 @@ body.side-docked .sd-grip{display:block;position:fixed;top:0;bottom:0;right:calc
 body.side-docked .sd-grip:hover,body.sd-drag .sd-grip{background:rgba(91,140,255,.45)}
 body.sd-drag,body.sd-drag *{cursor:ew-resize!important;user-select:none}
 
+/* ---------- full screen button (top left) ---------- */
+.fs-btn{position:fixed;top:8px;left:12px;z-index:20;display:flex;align-items:center;gap:4px;background:#1b2533;color:#e6edf3;border:1px solid #3e5674;border-radius:9px;padding:6px 12px;font-size:14px;font-family:system-ui,'Segoe UI',Arial,sans-serif;font-weight:600;cursor:pointer;direction:rtl;box-shadow:0 3px 10px rgba(0,0,0,.4);transition:background .15s,transform .15s}
+.fs-btn:hover{background:#26354a;border-color:#5b8cff;transform:translateY(-1px)}
+.fs-btn:focus-visible{outline:2px solid #f9e27d;outline-offset:2px}
+.fs-ic{font-size:16px;line-height:1}
+body.is-fs .fs-btn{opacity:.55}
+body.is-fs .fs-btn:hover{opacity:1}
+@media (max-width:640px){.fs-lbl{display:none}.fs-btn{padding:5px 9px}}
+
 </style>
 </head>
 <body>
@@ -9526,6 +9535,7 @@ const TOUR_BEATS = [
   '## שלב 0 — איך משתמשים בתחנה',
   { t: 'בחלונית הזאת אני מדבר איתכם. כשסיימתם לקרוא, לחצו `Enter` או על הכפתור **"הבא"**. הכפתור **"הקודם"** מחזיר צעד אחורה.', spot: '.mt-nav' },
   { t: 'החלק השחור למעלה הוא **הטרמינל**, ושם תקלידו פקודות. אם הסמן לא מהבהב שם, פשוט לחצו עליו פעם אחת.', spot: '.term.course' },
+  { t: 'רוצים יותר מקום? הכפתור **"⛶ מסך מלא"** למעלה בצד שמאל מגדיל את המשחק לכל המסך. גם המקשים `Alt+Enter` עושים את זה, ו-`Esc` יוצא ממסך מלא.', spot: '.fs-btn' },
   '## התפריט',
   { t: 'הכפתור הכחול למעלה, בצד ימין, **"☰ תפריט"**, הוא הכניסה לכל הכלים של המשחק. יש עוד כפתור כזה כאן למטה, בפינה של החלונית שלי.', spot: '.fab, .mt-menu' },
   { t: 'פתחו את התפריט עכשיו: לחיצה על הכפתור, או המקשים `Ctrl+B` יחד.', wait: 'menu-open', waitText: 'פתחו את התפריט: לחיצה על "☰ תפריט" או `Ctrl+B`', spot: '.fab' },
@@ -11492,6 +11502,7 @@ class Sidebar {
       <label class="sd-ts sd-mt"><input type="checkbox"> 🤖 דמות מנחה וסיפור (בקורס)</label>
       <label class="sd-ts sd-fx"><input type="checkbox"> ✨ אנימציות ומשוב חזותי</label>
       <label class="sd-ts sd-tsx"><input type="checkbox"> 🕑 חותמות זמן (HH:MM:SS)</label>
+      <label class="sd-ts sd-fsx"><input type="checkbox"> ⛶ מסך מלא (Alt+Enter)</label>
       <div class="sd-h">♻ התחלה מחדש</div>
       <div class="sd-ctl sd-reset">
         <button type="button" data-a="restart" title="איפוס הפרק הנוכחי בלבד (restart-chapter)">↺ הפרק הנוכחי מחדש</button>
@@ -11505,6 +11516,7 @@ class Sidebar {
           <tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>פתיחה / סגירה של התפריט (גם הפקודה <code>menu</code>)</td></tr>
           <tr><td>📌</td><td>הצמדת התפריט לצד המסך (נשאר פתוח ולא מסתיר את הטרמינל)</td></tr>
           <tr><td>פס הגרירה</td><td>בראש החלונית של ביט: גרירה משנה גודל · לחיצה כפולה מקטינה/מגדילה</td></tr>
+          <tr><td><kbd>Alt</kbd>+<kbd>Enter</kbd></td><td>מסך מלא / יציאה ממנו (גם <kbd>F11</kbd>, הכפתור ⛶ למעלה משמאל, או הפקודה <code>fullscreen</code>)</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>סגירת התפריט · יציאה מהצצה בשיעור חזרה למשימה</td></tr>
           <tr><td><kbd>Enter</kbd> בשורה ריקה</td><td>השלב הבא בשיעור</td></tr>
           <tr><td><code>back</code></td><td>צעד אחורה בשיעור</td></tr>
@@ -11530,6 +11542,7 @@ class Sidebar {
     window.addEventListener('keydown', e => {
       const ctrlB = e.ctrlKey && !e.altKey && !e.shiftKey && (e.key === 'b' || e.key === 'B' || e.code === 'KeyB');
       if (ctrlB) { e.preventDefault(); e.stopImmediatePropagation(); this.toggle(); }
+      else if (e.altKey && !e.ctrlKey && e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); this.app.toggleFullscreen(); }
       else if (e.key === 'Escape' && this.isOpen && !this.docked && !document.querySelector('.bm-pop')) { e.preventDefault(); e.stopImmediatePropagation(); this.close(); }
     }, true);
     this.el.querySelector('.sd-x').onclick = () => this.close();
@@ -11541,6 +11554,8 @@ class Sidebar {
     this.el.querySelectorAll('.sd-modes button').forEach(b => b.onclick = () => this.app.switchTo(b.dataset.m));
     this.tsBox = this.el.querySelector('.sd-tsx input');
     this.tsBox.onchange = () => this.app.setTs(this.tsBox.checked);
+    this.fsBox = this.el.querySelector('.sd-fsx input');
+    this.fsBox.onchange = () => { if (this.fsBox.checked !== this.app.fsOn) this.app.toggleFullscreen(); };
     this.mtBox = this.el.querySelector('.sd-mt input');
     this.mtBox.onchange = () => this.app.mentor.set('mentor', this.mtBox.checked);
     this.fxBox = this.el.querySelector('.sd-fx input');
@@ -11617,6 +11632,7 @@ class Sidebar {
     const app = this.app;
     this.el.querySelectorAll('.sd-modes button').forEach(b => b.classList.toggle('on', b.dataset.m === app.mode));
     if (this.tsBox) this.tsBox.checked = !!app.settings.ts;
+    if (this.fsBox) { this.fsBox.checked = app.fsOn; this.el.querySelector('.sd-fsx').style.display = document.fullscreenEnabled === false ? 'none' : ''; }
     if (this.mtBox) this.mtBox.checked = app.settings.mentor !== false;
     if (this.fxBox) this.fxBox.checked = app.settings.fx !== false;
     if (this.sndBox) this.sndBox.checked = app.settings.sound !== false;
@@ -11722,12 +11738,34 @@ class App {
     if (!this.settings.menuSeen) this.fab.classList.add('fresh');
     this.fab.onclick = () => this.sidebar.toggle();
     root.appendChild(this.fab);
+    // full screen: a button at the top left, the `fullscreen` command, and Alt+Enter / F11
+    this.fsBtn = document.createElement('button');
+    this.fsBtn.className = 'fs-btn'; this.fsBtn.type = 'button';
+    this.fsBtn.onclick = () => this.toggleFullscreen();
+    this.fsBtn.addEventListener('mousedown', e => e.preventDefault());
+    root.appendChild(this.fsBtn);
+    document.addEventListener('fullscreenchange', () => this.renderFs());
+    this.renderFs();
     this.sidebar = new Sidebar(this);
     this.sound = new Sound(this);
     this.mentor = new Mentor(this);
     this.mentor.renderSoundBtn();
   }
   get active() { return this.envs[this.mode]; }
+  get fsOn() { return !!document.fullscreenElement; }
+  toggleFullscreen() {
+    const p = this.fsOn ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+    if (p && p.catch) p.catch(() => { const t = this.active && this.active.term; if (t) t.note('הדפדפן לא מאפשר מסך מלא כאן. אפשר לנסות את המקש F11.', 'hint'); });
+  }
+  renderFs() {
+    const on = this.fsOn, ok = document.fullscreenEnabled !== false;
+    document.body.classList.toggle('is-fs', on);
+    this.fsBtn.style.display = ok ? '' : 'none';
+    this.fsBtn.innerHTML = on ? '<span class="fs-ic">🗗</span><span class="fs-lbl"> יציאה ממסך מלא</span>' : '<span class="fs-ic">⛶</span><span class="fs-lbl"> מסך מלא</span>';
+    this.fsBtn.title = (on ? 'יציאה ממסך מלא' : 'מסך מלא') + ' (Alt+Enter · F11 · Esc ליציאה)';
+    if (this.sidebar) this.sidebar.refresh();
+    const t = this.active && this.active.term; if (t) setTimeout(() => { t.scrollBottom(); t.focus(); }, 50);
+  }
   saveSettings() { U.storage.set('lts.settings', this.settings); }
   start() {
     this.envs.course.init({});
@@ -11881,7 +11919,7 @@ class App {
         say('`sandbox` / `course` — מעבר בין שדה החול לקורס (גם בסרגל הצד, Ctrl+B).', 'body');
         say('`timestamps [on|off]` — הצגת שעה ליד כל שורה.', 'body');
         say('קורס: בשיעור — Enter ממשיך, `back` חוזר צעד. `lesson` באמצע המשימות — הצצה בשיעור, ו-`resume` (או Esc) — חזרה בדיוק למשימה. אחריו — `tasks` `check` `hint` `next` · מענה לשאלה: מספר בלבד (למשל `2`) · `lesson` חזרה על השיעור · `chapters` `goto N` · `restart-chapter` · `reset-course`', 'body');
-        say('`reset-all` — איפוס של הכול והתחלה מחדש · `sound on|off` — צלילים · `menu` (או Ctrl+B) — תפריט · `tour` — הדרכת השימוש (שלב 0)', 'body');
+        say('`reset-all` — איפוס של הכול והתחלה מחדש · `sound on|off` — צלילים · `menu` (או Ctrl+B) — תפריט · `fullscreen` (או Alt+Enter) — מסך מלא · `tour` — הדרכת השימוש (שלב 0)', 'body');
         say('הדמות והמשחק: `stats` (דרגה, XP ותגים) · `story` (הסיפור של הפרק שוב) · `mentor on|off` · `fx on|off` (אנימציות)', 'body');
         say('שדה חול: `start class <שם>` `end class` `classes` `bookmarks` `bookmark [שם]` `export bookmarks|log [שם או מספר שיעור]|all` `reset-sandbox`', 'body');
         say('`download-app` — הורדת האפליקציה כקובץ HTML יחיד.', 'body');
@@ -11920,6 +11958,7 @@ class App {
           return 0;
         },
         menu() { app.sidebar.open(); return 0; },
+        fullscreen() { app.toggleFullscreen(); return 0; },
         tour() { C.tourOpen(false); return 0; },
         resume() {
           if (C.resumeWork()) return 0;
