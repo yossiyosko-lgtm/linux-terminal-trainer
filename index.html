@@ -385,6 +385,80 @@ body.is-fs .fs-btn:hover{opacity:1}
 .site-btn{display:flex;align-items:center;gap:4px;background:#14532d;color:#fff;border:1px solid #22c55e;border-radius:9px;padding:6px 12px;font-size:14px;font-family:system-ui,'Segoe UI',Arial,sans-serif;font-weight:600;cursor:pointer;direction:rtl;box-shadow:0 3px 10px rgba(0,0,0,.4)}
 .site-btn:hover{background:#166534}
 body.side-docked .tl-bar{left:12px}
+/* ---------- sandbox menu ---------- */
+.side.sbm .only-c,.side:not(.sbm) .only-sb{display:none!important}
+.side.sbm{background:#0f1416;border-left-color:#1e3a3c}
+.side.sbm .sd-title{color:#7fe0c8}
+.sd-sbhero{display:flex;flex-direction:column;gap:3px;background:linear-gradient(135deg,#123138,#16423f);border:1px solid #23565a;border-radius:10px;padding:9px 11px;margin:2px 0 10px;color:#cfe9e4;font-family:"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.45}
+.sd-sbhero b{color:#fff;font-size:14px}
+.sd-live{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;background:#151b1d;border:1px solid #25302f;border-radius:8px;padding:6px 9px;margin:4px 0 6px;color:#9fb3b0;font-family:"Segoe UI",Arial,sans-serif;font-size:12.5px}
+.sd-live b{color:#fff}
+.sd-live small{flex-basis:100%;color:#6f8582;font-size:11.5px}
+.sd-live .dot{color:#3fd68a;animation:spotGlow 2s infinite}
+.sd-live .dot.off{color:#556;animation:none}
+.sd-live.on{border-color:#2c6b4c;background:#122019}
+.sd-newcls{display:none;gap:6px;margin:4px 0 6px}
+.sd-newcls.on{display:flex}
+.sd-newcls input{flex:1;min-width:0;background:#0b0f10;color:#eee;border:1px solid #2f6f68;border-radius:6px;padding:5px 8px;font:13px "Segoe UI",Arial,sans-serif}
+.sd-newcls button{background:#1d6b55;border:0;color:#fff;border-radius:6px;padding:4px 12px;font:13px "Segoe UI",Arial,sans-serif}
+.side.sbm .sd-ctl button{background:#16302e;border-color:#25524d;color:#d5efe9}
+.side.sbm .sd-ctl button:hover{background:#1d4440}
+.side.sbm .sd-ctl button.danger{border-color:#7a2f36;color:#ff9aa2;background:#1f1416}
+.sd-classes{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px}
+.sd-card{background:#131a1b;border:1px solid #243131;border-radius:10px;padding:8px 10px;font-family:"Segoe UI",Arial,sans-serif}
+.sd-card.live{border-color:#2c6b4c;box-shadow:inset 3px 0 0 #3fd68a}
+.sd-card-h{display:flex;flex-direction:column;gap:1px}
+.sd-card-h b{color:#eaf6f3;font-size:13.5px}
+.sd-card-h small{color:#6f8582;font-size:11.5px}
+.sd-card-b{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.sd-card-b button{background:#1a2627;border:1px solid #2b3d3d;color:#cfe3df;border-radius:6px;padding:3px 8px;font-size:12px}
+.sd-card-b button:hover{background:#22393a;color:#fff}
+.sd-card-bm{margin-top:5px;border-top:1px dashed #243131;padding-top:4px}
+.sd-card-bm .sd-bm{color:#e5c07b;font-size:12px;padding:1px 2px}
+/* ---------- lesson viewer + print dialog ---------- */
+.sbx-back{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(2px)}
+.sbx{background:#101415;border:1px solid #27403f;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;width:min(1100px,100%);max-height:100%;overflow:hidden;color:#cfdcda;font-family:"Segoe UI",Arial,sans-serif;font-size:13.5px}
+.sbx-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 16px;background:linear-gradient(135deg,#123138,#16423f);border-bottom:1px solid #23565a}
+.sbx-t{color:#fff;font-size:17px;font-weight:600}
+.sbx-s{color:#a9cdc6;font-size:12.5px;margin-top:2px}
+.sbx button{font-family:inherit;cursor:pointer}
+.sbx-x{background:none;border:0;color:#bcd;font-size:18px;padding:0 4px}
+.sbx-x:hover{color:#fff}
+.sbv{height:min(780px,100%)}
+.sbv-live{color:#3fd68a;font-size:12px;font-weight:normal}
+.sbv-btns{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.sbv-btns button:not(.sbx-x){background:#1d6b55;border:0;color:#fff;border-radius:7px;padding:5px 11px;font-size:13px}
+.sbv-btns .sbv-print{background:#24435a}
+.sbv-btns button:not(.sbx-x):hover{filter:brightness(1.15)}
+.sbv-body{flex:1;overflow:auto;background:#0c0c0c;padding:8px 10px 14px 4px;font-family:"Cascadia Mono","Cascadia Code",Consolas,"DejaVu Sans Mono",monospace;font-size:14px;line-height:1.35;color:#ccc;direction:ltr}
+.sbv-body .ln.cmd .bm{color:#4a4a4a}
+.sbv-body .bm:hover{color:#e5c07b}
+.sbv-empty{color:#777;padding:20px;direction:rtl;font-family:"Segoe UI",Arial,sans-serif}
+.sbv-foot{padding:7px 14px;background:#0f1516;border-top:1px solid #1f2d2d;color:#7f9894;font-size:12px}
+.sbp{height:min(820px,100%)}
+.sbp-main{flex:1;display:flex;min-height:0}
+.sbp-opts{width:330px;flex:none;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:6px;border-left:1px solid #1f2d2d}
+.sbp-l{color:#7fe0c8;font-weight:600;margin-top:8px}
+.sbp-scope{background:#0b0f10;color:#eee;border:1px solid #2f4f4c;border-radius:7px;padding:6px;font:inherit}
+.sbp-mode{display:flex;gap:8px;align-items:flex-start;background:#141b1c;border:1px solid #243131;border-radius:9px;padding:7px 9px;cursor:pointer}
+.sbp-mode:has(input:checked){border-color:#3fb08f;background:#13241f}
+.sbp-mode input{margin-top:3px;accent-color:#3fb08f}
+.sbp-mode span{display:flex;flex-direction:column;gap:1px}
+.sbp-mode b{color:#eaf6f3;font-weight:600}
+.sbp-mode small{color:#8aa19d;font-size:12px;line-height:1.35}
+.sbp-chk{display:flex;gap:7px;align-items:center;cursor:pointer}
+.sbp-chk input{accent-color:#3fb08f}
+.sbp-count{margin-top:8px;color:#e5c07b;font-weight:600}
+.sbp-go{margin-top:4px;background:#1d6b55;border:0;color:#fff;border-radius:9px;padding:10px;font-size:15px;font-weight:600}
+.sbp-go:hover{filter:brightness(1.15)}
+.sbp-go:disabled{background:#2a3433;color:#778;cursor:default;filter:none}
+.sbp-tip{color:#8aa19d;font-size:12px;line-height:1.4}
+.sbp-tip b{color:#cfe3df}
+.sbp-txt{margin-top:6px;background:none;border:1px solid #2b3d3d;color:#9fb3b0;border-radius:7px;padding:5px;font-size:12px}
+.sbp-txt:hover{color:#fff}
+.sbp-prev{flex:1;min-width:0;background:#5a6466;padding:14px;display:flex}
+.sbp-prev iframe{flex:1;border:0;background:#fff;border-radius:4px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+@media (max-width:760px){.sbp-main{flex-direction:column}.sbp-opts{width:auto;border-left:0;border-bottom:1px solid #1f2d2d;max-height:55%}.sbp-prev{min-height:260px}}
 
 </style>
 </head>
@@ -2284,7 +2358,7 @@ class Shell {
     const name = argv[0];
     if (name.includes('/')) return await this.execPath(name, argv, io, assigns, ev);
     const app = this.sys.appCmds && Object.prototype.hasOwnProperty.call(this.sys.appCmds, name) ? this.sys.appCmds[name] : null;
-    if (app && !this.funcs.has(name)) { ev.kind = 'app'; return await app(this, argv, io, ev); }
+    if (app && !this.funcs.has(name) && !(name === 'continue' && argv[1] !== 'class')) { ev.kind = 'app'; return await app(this, argv, io, ev); }
     if (this.funcs.has(name)) { ev.kind = 'function'; return await this.withTempVars(assigns, () => this.callFunc(name, argv, io)); }
     const bi = BUILTINS[name];
     if (bi) { ev.kind = 'builtin'; return await this.withTempVars(assigns, () => bi(this, argv, io, ev)); }
@@ -7298,11 +7372,21 @@ class SandboxBook {
     this.save();
     return c;
   }
+  // reopen an earlier lesson: everything typed from now on is added to it
+  continueClass(env, c) {
+    if (this.active === c.id) return c;
+    if (this.activeClass) this.endClass(env, true);
+    this.active = c.id; c.end = null; c.seg = Date.now(); c.cont = (c.cont || 0) + 1;
+    const sep = env.term.separator('המשך שיעור: ' + c.name + '   ·   ' + U.ymd(Date.now()) + ' ' + U.hms(Date.now()), 'start');
+    sep.c = c.id;
+    this.save();
+    return c;
+  }
   endClass(env, auto) {
     const c = this.activeClass;
     if (!c) return null;
     c.end = Date.now();
-    const mins = Math.round((c.end - c.start) / 60000);
+    const mins = Math.round((c.end - (c.seg || c.start)) / 60000);
     const n = this.bookmarks.filter(b => b.cls === c.id).length;
     const sep = env.term.separator('סוף שיעור: ' + c.name + '   ·   ' + mins + ' דק\'   ·   ' + n + ' סימניות' + (auto ? '   ·   נסגר אוטומטית' : ''), 'end');
     sep.c = c.id;
@@ -9610,9 +9694,9 @@ const TOUR_BEATS = [
   '## 🏖 שדה החול — המחברת החכמה שלכם לשיעורים',
   'מכירים את זה שבשיעור צריך להתקין WSL, Ubuntu ו-Java, ותמיד משהו לא עובד? בשדה החול **לא מורידים ולא מתקינים כלום**. פותחים את האתר, ויש לכם טרמינל לינוקס מוכן לשיעור, בכל מחשב.',
   'הוא גם **בטוח לגמרי**: הכול רץ בתוך הדפדפן. אפשר לטעות, למחוק ולנסות כל פקודה, בלי שום סיכון למחשב האמיתי שלכם.',
-  'והכי שווה: הוא **מסכם בשבילכם את השיעור**. פותחים שיעור בשם, כל פקודה נשמרת, מסמנים ☆ את החשובות, ובסוף מורידים דף סיכום מסודר של כל הפקודות. ככה זוכרים הכול, וגם יש ממה לחזור לפני מבחן. ספרו לחברים מהכיתה 😉',
+  'והכי שווה: הוא **מסכם בשבילכם את השיעור**. פותחים שיעור בשם, כל פקודה נשמרת, מסמנים ☆ את החשובות, ובסוף מדפיסים סיכום PDF מעוצב: רק הפקודות עם ★, או כל הפקודות בלי כפילויות וטעויות. ככה זוכרים הכול, וגם יש ממה לחזור לפני מבחן. ספרו לחברים מהכיתה 😉',
   { t: 'איך נכנסים? בתפריט, הכפתור **"שדה חול"** בראש התפריט, או הפקודה `sandbox` כאן בטרמינל. חוזרים לקורס עם הכפתור **"קורס"** או הפקודה `course`.', spot: '.fab' },
-  'בפעם הראשונה שתיכנסו, אני אחכה לכם שם עם הדרכה קצרה על כל הכלים: איך פותחים שיעור, מסמנים פקודות ומורידים סיכום.',
+  'בפעם הראשונה שתיכנסו, אני אחכה לכם שם עם הדרכה קצרה על כל הכלים: איך פותחים שיעור, מסמנים פקודות, חוזרים לשיעור ישן ומדפיסים סיכום.',
   '> שדה החול: בלי התקנות, בלי סיכון, וסיכום אוטומטי של כל שיעור. נכנסים עם `sandbox` או מהתפריט.',
   'ואל דאגה: מה שקורה בשדה החול לא משנה כלום כאן. כשתחזרו לקורס, אני מחכה לכם בדיוק במקום שבו עצרתם.',
   { first: true, t: 'זהו, אתם מוכנים! ההדרכה הזאת תמיד זמינה בתפריט, או עם הפקודה `tour`. ועכשיו הסיפור מתחיל 🚀' },
@@ -11546,8 +11630,20 @@ class Sidebar {
       <div class="sd-head"><span class="sd-title">תפריט</span><span class="sd-hbtns"><button type="button" class="sd-pin"></button><button type="button" class="sd-x" title="סגירה (Ctrl+B)">✕</button></span></div>
       <div class="sd-tour"><div class="sd-tour-t"></div><button type="button" class="sd-tour-next">הבא ⏎</button></div>
       <div class="sd-modes"><button type="button" data-m="course">קורס</button><button type="button" data-m="sandbox">שדה חול</button></div>
-      <div class="sd-h">🧭 ניווט בקורס</div>
-      <div class="sd-ctl sd-nav">
+      <div class="only-sb sd-sbhero"><b>🏖 שדה החול</b><span>המחברת שלכם לשיעורים: כל שיעור נשמר עם הטרמינל שלו, ומכל אחד אפשר להדפיס סיכום מעוצב.</span></div>
+      <div class="sd-h only-sb">📝 השיעור</div>
+      <div class="only-sb sd-live"></div>
+      <div class="only-sb sd-newcls"><input type="text" placeholder="שם השיעור, למשל: הרצאה 3 — הרשאות" spellcheck="false"><button type="button" class="sd-newok">פתיחה ▶</button></div>
+      <div class="sd-ctl only-sb sd-sbact">
+        <button type="button" data-s="new" title="פתיחת שיעור חדש (start class)">▶ שיעור חדש</button>
+        <button type="button" data-s="end" title="סגירת השיעור הפעיל (end class)">■ סיום השיעור</button>
+        <button type="button" data-s="print" title="סיכום מעוצב להדפסה או לשמירה כ-PDF (print)">🖨 הדפסת סיכום / PDF</button>
+        <button type="button" data-s="tour" title="ההדרכה של ביט על שדה החול (tour)">🎓 הדרכת שדה החול</button>
+      </div>
+      <div class="sd-h only-sb">📚 השיעורים שלי</div>
+      <div class="only-sb sd-classes"></div>
+      <div class="sd-h only-c">🧭 ניווט בקורס</div>
+      <div class="sd-ctl sd-nav only-c">
         <button type="button" data-a="back" title="צעד אחד אחורה בשיעור (back)">◂ צעד אחורה</button>
         <button type="button" data-a="lesson" title="הצצה בשיעור של הפרק (lesson)">📖 הצצה בשיעור</button>
         <button type="button" data-a="resume" title="חזרה למשימה שבה עצרתם (resume)">↩ חזרה למשימה</button>
@@ -11562,13 +11658,25 @@ class Sidebar {
       <label class="sd-ts sd-fsx"><input type="checkbox"> ⛶ מסך מלא (Alt+Enter)</label>
       <div class="sd-h">♻ התחלה מחדש</div>
       <div class="sd-ctl sd-reset">
-        <button type="button" data-a="restart" title="איפוס הפרק הנוכחי בלבד (restart-chapter)">↺ הפרק הנוכחי מחדש</button>
+        <button type="button" data-a="restart" class="only-c" title="איפוס הפרק הנוכחי בלבד (restart-chapter)">↺ הפרק הנוכחי מחדש</button>
+        <button type="button" data-a="resetsb" class="only-sb danger" title="מחיקת כל שדה החול: קבצים, יומן, שיעורים וסימניות (reset-sandbox)">🧹 איפוס שדה החול</button>
         <button type="button" data-a="resetall" class="danger" title="איפוס מלא של כל האפליקציה (reset-all)">⟲ איפוס הכול</button>
       </div>
-      <details class="sd-sec" data-k="chapters" open><summary>פרקי הקורס</summary><div class="sd-chapters"></div></details>
-      <details class="sd-sec" data-k="toc" open><summary>שיעורים וסימניות — שדה החול</summary><div class="sd-toc"></div><div class="sd-exp"><button type="button" data-x="bm">ייצוא סימניות</button><button type="button" data-x="log">ייצוא כל היומן</button></div></details>
+      <details class="sd-sec only-c" data-k="chapters" open><summary>פרקי הקורס</summary><div class="sd-chapters"></div></details>
+      <details class="sd-sec only-sb" data-k="sbkeys"><summary>⌨ פקודות שדה החול</summary><div class="sd-keys">
+        <table>
+          <tr><td><code>start class &lt;שם&gt;</code></td><td>פתיחת שיעור חדש</td></tr>
+          <tr><td><code>end class</code></td><td>סגירת השיעור</td></tr>
+          <tr><td><code>continue class &lt;שם&gt;</code></td><td>המשך של שיעור קיים</td></tr>
+          <tr><td>☆ / <code>bookmark</code></td><td>כוכבית לפקודה חשובה</td></tr>
+          <tr><td><code>print</code></td><td>סיכום מעוצב להדפסה / PDF</td></tr>
+          <tr><td><code>classes</code> · <code>bookmarks</code></td><td>רשימת השיעורים · הכוכביות</td></tr>
+          <tr><td><code>tour</code></td><td>ההדרכה של ביט שוב</td></tr>
+          <tr><td><code>course</code></td><td>חזרה לקורס (בדיוק למקום שעצרתם)</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>פתיחה / סגירה של התפריט</td></tr>
+        </table></div></details>
       <details class="sd-sec" data-k="tree"><summary>עץ קבצים חי <span class="sd-tree-root"></span></summary><div class="sd-tree" dir="ltr"></div></details>
-      <details class="sd-sec" data-k="keys"><summary>⌨ קיצורי דרך ופקודות המשחק</summary><div class="sd-keys">
+      <details class="sd-sec only-c" data-k="keys"><summary>⌨ קיצורי דרך ופקודות המשחק</summary><div class="sd-keys">
         <table>
           <tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>פתיחה / סגירה של התפריט (גם הפקודה <code>menu</code>)</td></tr>
           <tr><td>📌</td><td>הצמדת התפריט לצד המסך (נשאר פתוח ולא מסתיר את הטרמינל)</td></tr>
@@ -11600,7 +11708,7 @@ class Sidebar {
       const ctrlB = e.ctrlKey && !e.altKey && !e.shiftKey && (e.key === 'b' || e.key === 'B' || e.code === 'KeyB');
       if (ctrlB) { e.preventDefault(); e.stopImmediatePropagation(); this.toggle(); }
       else if (e.altKey && !e.ctrlKey && e.key === 'Enter') { e.preventDefault(); e.stopImmediatePropagation(); this.app.toggleFullscreen(); }
-      else if (e.key === 'Escape' && this.isOpen && !this.docked && !document.querySelector('.bm-pop')) { e.preventDefault(); e.stopImmediatePropagation(); this.close(); }
+      else if (e.key === 'Escape' && this.isOpen && !this.docked && !document.querySelector('.bm-pop, .sbx-back')) { e.preventDefault(); e.stopImmediatePropagation(); this.close(); }
     }, true);
     this.el.querySelector('.sd-x').onclick = () => this.close();
     this.pinBtn = this.el.querySelector('.sd-pin');
@@ -11621,9 +11729,14 @@ class Sidebar {
     this.sndBox.onchange = () => this.app.sound.set(this.sndBox.checked);
     this.el.querySelector('.sd-tour-next').onclick = () => { const C = this.app.course; this.app.mentor.finishTyping(); C.lessonNext(); };
     this.el.querySelectorAll('.sd-ctl button').forEach(b => b.onclick = () => this.action(b.dataset.a));
-    this.el.querySelector('[data-x="bm"]').onclick = () => this.flashMsg(this.app.exportBookmarks());
-    this.el.querySelector('[data-x="log"]').onclick = () => this.flashMsg(this.app.exportLog(null));
+    this.newBox = this.el.querySelector('.sd-newcls');
+    const newIn = this.newBox.querySelector('input');
+    const openNew = () => { const name = newIn.value.trim(); if (!name) { newIn.focus(); return; } newIn.value = ''; this.newBox.classList.remove('on'); this.app.newClass(name); };
+    this.newBox.querySelector('.sd-newok').onclick = openNew;
+    newIn.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); openNew(); } else if (e.key === 'Escape') { e.preventDefault(); this.newBox.classList.remove('on'); } });
+    this.el.querySelectorAll('.sd-sbact button').forEach(b => b.onclick = () => this.sbAction(b.dataset.s));
     this.el.querySelector('.sd-dl').onclick = () => { this.app.downloadSelf(); this.flashMsg('הקובץ ירד, וההתקדמות שמורה בתוכו.', '.sd-foot'); };
+    this.el.querySelector('[data-a="resetsb"]').onclick = () => this.app.resetSandbox();
     this.el.querySelector('.sd-site').onclick = () => this.app.goToSite();
     this.el.querySelector('.sd-lnk').onclick = () => this.app.siteShortcut();
     if (!SITE_URL) this.el.querySelector('.sd-lnk').style.display = 'none';
@@ -11671,6 +11784,19 @@ class Sidebar {
     else if (a === 'resetall') { if (window.confirm('לאפס הכול ולהתחיל מההתחלה? כל ההתקדמות, ה-XP, שדה החול וההגדרות יימחקו. לא ניתן לבטל.')) app.resetAll(); }
     if (a !== 'resetall' && !(a === 'back' && !C.lessonOn) && !this.docked) this.close();
   }
+  // the sandbox menu's own buttons
+  sbAction(a) {
+    const app = this.app, B = app.book;
+    if (app.mode !== 'sandbox') app.switchTo('sandbox');
+    if (a === 'new') { this.newBox.classList.add('on'); this.newBox.querySelector('input').focus(); }
+    else if (a === 'end') {
+      const c = B.endClass(app.envs.sandbox, false);
+      if (!c) this.flashMsg('אין שיעור פתוח כרגע.', '.sd-sbact');
+      else app.envs.sandbox.term.note('■ השיעור "' + c.name + '" נסגר ונשמר. הוא מחכה בתפריט, תחת "השיעורים שלי".', 'ok');
+    }
+    else if (a === 'print') app.studio.openPrint(B.active);
+    else if (a === 'tour') { if (!this.docked) this.close(); app.sbTour.start(app.sbTour.done); }
+  }
   toggle() { if (this.isOpen) this.close(); else this.open(); }
   open() {
     this.isOpen = true; this.el.classList.add('open'); this.el.setAttribute('aria-hidden', 'false'); document.body.classList.add('side-open'); this.refresh();
@@ -11685,13 +11811,16 @@ class Sidebar {
   flashMsg(msg, after) {
     if (!msg) return;
     const d = document.createElement('div'); d.className = 'sd-msg'; d.textContent = msg;
-    this.el.querySelector(after || '.sd-exp').after(d);
+    this.el.querySelector(after || '.sd-modes').after(d);
     setTimeout(() => d.remove(), 2500);
   }
   refresh() {
     if (!this.el) return;
     const app = this.app;
     this.el.querySelectorAll('.sd-modes button').forEach(b => b.classList.toggle('on', b.dataset.m === app.mode));
+    const sbm = app.mode === 'sandbox';
+    this.el.classList.toggle('sbm', sbm);
+    this.el.querySelector('.sd-title').textContent = sbm ? '🏖 תפריט שדה החול' : 'תפריט';
     if (this.tsBox) this.tsBox.checked = !!app.settings.ts;
     if (this.fsBox) { this.fsBox.checked = app.fsOn; this.el.querySelector('.sd-fsx').style.display = document.fullscreenEnabled === false ? 'none' : ''; }
     if (this.mtBox) this.mtBox.checked = app.settings.mentor !== false;
@@ -11699,7 +11828,7 @@ class Sidebar {
     if (this.sndBox) this.sndBox.checked = app.settings.sound !== false;
     if (!this.isOpen) return;
     this.renderChapters();
-    this.renderToc();
+    if (sbm) this.renderClasses();
     this.refreshTree();
   }
   renderChapters() {
@@ -11720,22 +11849,31 @@ class Sidebar {
       C.goto(i, true);
     });
   }
-  renderToc() {
-    const B = this.app.book, box = this.el.querySelector('.sd-toc');
-    const groups = B.classes.map(c => ({ c, items: B.bookmarks.filter(b => b.cls === c.id) }));
-    const loose = B.bookmarks.filter(b => !b.cls || !B.cls(b.cls));
-    if (!groups.length && !loose.length) { box.innerHTML = '<div class="sd-empty">אין עדיין שיעורים. בשדה החול: <code dir="ltr">start class &lt;שם&gt;</code></div>'; return; }
+  // sandbox menu: every lesson with its own terminal, continue it, print it
+  renderClasses() {
+    const app = this.app, B = app.book, St = app.studio, box = this.el.querySelector('.sd-classes');
+    const live = B.activeClass, lv = this.el.querySelector('.sd-live');
+    lv.innerHTML = live ? '<span class="dot">●</span> שיעור פתוח: <b>' + U.esc(live.name) + '</b><small>כל פקודה שתקלידו נשמרת בו</small>' : '<span class="dot off">○</span> אין שיעור פתוח<small>פקודות שתקלידו עכשיו לא ישויכו לשום שיעור</small>';
+    lv.classList.toggle('on', !!live);
+    this.el.querySelector('[data-s="end"]').style.display = live ? '' : 'none';
+    if (!B.classes.length) { box.innerHTML = '<div class="sd-empty">עוד אין שיעורים. לחצו "▶ שיעור חדש" בתחילת השיעור בכיתה, ובסוף "■ סיום השיעור".</div>'; return; }
     let h = '';
-    for (const g of groups.slice().reverse()) {
-      const c = g.c;
-      h += '<div class="sd-cls' + (c.id === B.active ? ' live' : '') + '"><div class="sd-cls-h"><button type="button" class="sd-jump" data-r="' + (c.startRec || '') + '">' + (c.id === B.active ? '● ' : '') + U.esc(c.name) + '</button><span class="sd-date">' + U.ymd(c.start).slice(5) + ' ' + U.hms(c.start).slice(0, 5) + '</span><button type="button" class="sd-mini" data-log="' + c.id + '" title="ייצוא היומן של השיעור">⬇</button></div>';
-      h += g.items.length ? g.items.map(b => '<button type="button" class="sd-bm" data-r="' + b.rec + '" title="' + U.esc(b.cmd) + '">★ ' + U.esc(b.name) + '</button>').join('') : '<div class="sd-empty">אין סימניות</div>';
-      h += '</div>';
+    for (const c of B.classes.slice().reverse()) {
+      const s = St.stats(c.id), bms = B.bookmarks.filter(b => b.cls === c.id), on = c.id === B.active;
+      h += '<div class="sd-card' + (on ? ' live' : '') + '"><div class="sd-card-h"><b>' + (on ? '● ' : '') + U.esc(c.name) + '</b><small>' + U.ymd(c.start).slice(5).split('-').reverse().join('/') + ' · ' + s.cmds + ' פקודות · ' + s.stars + ' ★</small></div>'
+        + '<div class="sd-card-b"><button type="button" data-v="' + c.id + '" title="הטרמינל של השיעור: רק מה שרץ בין start class ל-end class">👁 הטרמינל של השיעור</button>'
+        + (on ? '' : '<button type="button" data-c="' + c.id + '" title="לפתוח את השיעור שוב ולהוסיף לו עוד פקודות">➕ להמשיך</button>')
+        + '<button type="button" data-p="' + c.id + '" title="סיכום מעוצב להדפסה / PDF">🖨 סיכום</button></div>'
+        + (bms.length ? '<div class="sd-card-bm">' + bms.map(b => '<button type="button" class="sd-bm" data-r="' + b.rec + '" title="' + U.esc(b.cmd) + '">★ ' + U.esc(b.name) + '</button>').join('') + '</div>' : '')
+        + '</div>';
     }
-    if (loose.length) h += '<div class="sd-cls"><div class="sd-cls-h"><span>ללא שיעור</span></div>' + loose.map(b => '<button type="button" class="sd-bm" data-r="' + b.rec + '" title="' + U.esc(b.cmd) + '">★ ' + U.esc(b.name) + '</button>').join('') + '</div>';
+    const loose = B.bookmarks.filter(b => !b.cls || !B.cls(b.cls));
+    if (loose.length) h += '<div class="sd-card"><div class="sd-card-h"><b>★ מחוץ לשיעור</b></div><div class="sd-card-bm">' + loose.map(b => '<button type="button" class="sd-bm" data-r="' + b.rec + '" title="' + U.esc(b.cmd) + '">★ ' + U.esc(b.name) + '</button>').join('') + '</div></div>';
     box.innerHTML = h;
-    box.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const id = +b.dataset.r; if (!id || !this.app.jumpTo('sandbox', id)) this.flashMsg('השורה כבר לא נמצאת ביומן.'); });
-    box.querySelectorAll('[data-log]').forEach(b => b.onclick = () => this.flashMsg(this.app.exportLog(+b.dataset.log)));
+    box.querySelectorAll('[data-v]').forEach(b => b.onclick = () => St.openViewer(+b.dataset.v));
+    box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => St.continueClass(+b.dataset.c));
+    box.querySelectorAll('[data-p]').forEach(b => b.onclick = () => St.openPrint(+b.dataset.p));
+    box.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { const id = +b.dataset.r; if (!id || !app.jumpTo('sandbox', id)) this.flashMsg('השורה כבר לא נמצאת ביומן.', '.sd-classes'); });
   }
   refreshTree() {
     const det = this.el.querySelector('[data-k="tree"]');
@@ -11788,9 +11926,10 @@ const SB_TOUR_BEATS = [
   'יש! ★ סימניה נשמרה. ככה בונים לעצמכם רשימת "פקודות שחייבים לזכור" תוך כדי השיעור.',
   { t: 'כשהשיעור נגמר, סוגרים אותו:', $: 'end class', ok: /^end\s+class$/ },
   '## 📚 הסיכום שלכם',
-  { t: 'כל השיעורים והסימניות מחכים לכם בתפריט, תחת **"שיעורים וסימניות"**. לחיצה על סימניה קופצת ישר לשורה שלה.', spot: '.fab' },
-  { t: 'ולפני מבחן? מורידים דף סיכום:', code: 'export bookmarks      כל הסימניות בקובץ אחד\nexport log דוגמה      כל מה שעשיתם בשיעור "דוגמה"\nexport log            כל היומן של שדה החול\nclasses / bookmarks   רשימת השיעורים / הסימניות' },
-  '> `start class <שם>` → עובדים → ☆ על הפקודות החשובות → `end class` → `export bookmarks` לסיכום.',
+  { t: 'כאן התפריט הופך ל**תפריט של שדה החול**: יש בו "▶ שיעור חדש" ו-"■ סיום השיעור" בלחיצה, ותחת **"השיעורים שלי"** כל השיעורים ששמרתם.', spot: '.fab' },
+  'לכל שיעור יש כרטיס: **👁 הטרמינל של השיעור** מראה רק את מה שרץ מ-start class ועד end class. **➕ להמשיך** פותח אותו שוב, וכל מה שתקלידו מתווסף אליו. ו-**🖨 סיכום** מדפיס אותו.',
+  { t: 'ולפני מבחן? 🖨 **סיכום מעוצב**, לא לוג מבולגן: בוחרים רק את הפקודות עם ★, או "פקודות נקיות" (בלי כפילויות, טעויות ושורות ריקות), רואים את הדף, ושומרים כ-PDF.', code: 'print                  סיכום מעוצב / PDF\ncontinue class דוגמה   ממשיכים שיעור קיים\nclasses / bookmarks    רשימת השיעורים / הכוכביות' },
+  '> שיעור חדש → עובדים → ☆ על הפקודות החשובות → סיום השיעור → 🖨 סיכום PDF.',
   'הכול נשמר בדפדפן גם אחרי שסוגרים את הדף. רוצים לנקות ולהתחיל מחדש? `reset-sandbox`.',
   'וזהו! לחזרה לקורס: `course`, או הכפתור "קורס" בתפריט. ההדרכה הזאת זמינה שוב עם הפקודה `tour` כאן. תרגול מהנה! 🏖'
 ];
@@ -11840,6 +11979,252 @@ class SandboxTour {
   ui(name) { const w = this.wait; if (this.on && w && w.wait === name) this.pass(); }
 }
 
+/* ===================== sbprint.js — sandbox lessons: per-lesson terminal viewer and a designed print / PDF summary ===================== */
+// commands of the app itself (not Linux): never worth repeating in a summary
+const SB_NOISE = /^\s*(clear|cls|reset|history|exit|logout|start\s+class|end\s+class|continue\s+class|classes|bookmarks?|export|print|tour|menu|course|sandbox|help|guide|fullscreen|site|sound|stats|hint|download-app|reset-sandbox|reset-all)\b/;
+const SB_MODES = {
+  star: { t: '★ רק הפקודות המסומנות', d: 'רק מה שסימנתם בכוכבית — דף "חייבים לזכור" קצר.' },
+  clean: { t: '🧹 פקודות נקיות', d: 'כל פקודה פעם אחת, בלי שורות ריקות, טעויות, פקודות שנכשלו ופקודות של האפליקציה.' },
+  full: { t: '📜 הכול, כמו בטרמינל', d: 'כל הפקודות לפי הסדר, כולל טעויות וחזרות (בלי שורות ריקות).' }
+};
+class SbStudio {
+  constructor(app) { this.app = app; this.opts = { mode: 'clean', out: true, time: false }; }
+  get B() { return this.app.book; }
+  get term() { return this.app.envs.sandbox.term; }
+  /* ---------- data ---------- */
+  recs(cid) { return this.term.model.filter(r => r.c === cid); }
+  // one entry per command line, with the output lines that followed it
+  items(cid) {
+    const out = []; let cur = null;
+    for (const r of this.recs(cid)) {
+      if (r.k === 'cmd') {
+        cur = null;
+        if (r.tab || r.cmd === null || r.cmd === undefined || !r.cmd.trim()) continue;
+        cur = { r, cmd: r.cmd.replace(/\s+$/, ''), out: [], st: r.st, bm: this.B.bookmarkOf(r.id) };
+        out.push(cur);
+      } else if (r.k === 'note' || r.k === 'sep') cur = null;
+      else if (cur) cur.out.push(r.p || '');
+    }
+    for (const it of out) { while (it.out.length && !it.out[it.out.length - 1].trim()) it.out.pop(); }
+    return out;
+  }
+  failed(it) { return (it.st !== undefined && it.st !== 0) || it.out.some(l => /command not found|: not found$|^bash: .*: No such file or directory$|syntax error/.test(l)); }
+  filter(items, mode) {
+    if (mode === 'star') return items.filter(it => it.bm).map(it => Object.assign({ n: 1 }, it));
+    if (mode === 'full') return items.map(it => Object.assign({ n: 1 }, it));
+    const seen = new Map(), res = [];
+    for (const it of items) {
+      if (SB_NOISE.test(it.cmd)) continue;
+      if (this.failed(it) && !it.bm) continue;
+      const key = it.cmd.trim().replace(/\s+/g, ' ');
+      if (seen.has(key)) { const p = seen.get(key); p.n++; if (it.bm && !p.bm) p.bm = it.bm; continue; }
+      const e = Object.assign({ n: 1 }, it); seen.set(key, e); res.push(e);
+    }
+    return res;
+  }
+  stats(cid) { const it = this.items(cid); return { cmds: it.length, stars: it.filter(x => x.bm).length }; }
+  when(c) { return U.ymd(c.start) + ' · ' + U.hms(c.start).slice(0, 5) + (c.end ? '–' + U.hms(c.end).slice(0, 5) : ''); }
+  /* ---------- overlays ---------- */
+  overlay(cls, html) {
+    this.closeAll();
+    const back = document.createElement('div'); back.className = 'sbx-back';
+    back.innerHTML = '<div class="sbx ' + cls + '" dir="rtl">' + html + '</div>';
+    document.body.appendChild(back);
+    back.addEventListener('mousedown', e => { if (e.target === back) this.closeAll(); });
+    back.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); this.closeAll(); } });
+    back.querySelectorAll('.sbx-x').forEach(b => b.onclick = () => this.closeAll());
+    setTimeout(() => { const f = back.querySelector('.sbx-focus') || back.querySelector('button'); f && f.focus(); }, 30);
+    return back.firstChild;
+  }
+  closeAll() {
+    const had = document.querySelector('.sbx-back');
+    document.querySelectorAll('.sbx-back').forEach(e => e.remove());
+    if (had) { const a = this.app.active; if (a && a.term) a.term.focus(); }
+  }
+  /* the terminal of one lesson: only what ran between start class and end class (and every continuation) */
+  openViewer(cid) {
+    const c = this.B.cls(cid); if (!c) return;
+    const live = this.B.active === c.id, s = this.stats(c.id);
+    const box = this.overlay('sbv', `
+      <div class="sbx-h"><div><div class="sbx-t">📚 ${U.esc(c.name)}${live ? ' <span class="sbv-live">● פעיל עכשיו</span>' : ''}</div>
+        <div class="sbx-s">${this.when(c)} · ${s.cmds} פקודות · ${s.stars} ★</div></div>
+        <div class="sbv-btns"><button type="button" class="sbv-cont sbx-focus">${live ? '⌨ חזרה לטרמינל — ממשיכים להוסיף' : '➕ להמשיך את השיעור הזה'}</button><button type="button" class="sbv-print">🖨 סיכום / PDF</button><button type="button" class="sbx-x" title="סגירה (Esc)">✕</button></div></div>
+      <div class="sbv-body"></div>
+      <div class="sbv-foot">לחיצה על ☆ ליד פקודה מוסיפה או מסירה כוכבית. "להמשיך" פותח את השיעור שוב, וכל מה שתקלידו מעכשיו יתווסף אליו.</div>`);
+    const body = box.querySelector('.sbv-body');
+    const recs = this.recs(c.id);
+    if (!recs.length) body.innerHTML = '<div class="sbv-empty">השורות של השיעור הזה כבר לא שמורות ביומן.</div>';
+    for (const r of recs) {
+      if (r.tab) continue;
+      const el = document.createElement('div');
+      el.className = 'ln' + (r.k === 'note' ? ' he n-' + (r.cls || 'plain') : r.k === 'sep' ? ' sep ' + (r.cls || '') : r.k === 'cmd' ? ' cmd' : '');
+      el.innerHTML = '<span class="gut"><span class="ts">' + U.hms(new Date(r.t)) + '</span><span class="bm"></span></span><span class="tx"' + (r.k === 'note' || r.k === 'sep' ? ' dir="rtl"' : '') + '>' + (r.h || '') + '</span>';
+      body.appendChild(el);
+      if (r.k === 'cmd' && r.cmd && r.cmd.trim()) this.starBtn(r, el);
+    }
+    body.classList.toggle('show-ts', !!this.app.settings.ts);
+    setTimeout(() => body.scrollTop = body.scrollHeight, 0);
+    box.querySelector('.sbv-cont').onclick = () => this.continueClass(c.id);
+    box.querySelector('.sbv-print').onclick = () => this.openPrint(c.id);
+  }
+  starBtn(r, el) {
+    const bm = el.querySelector('.bm'), B = this.B;
+    const paint = () => { const b = B.bookmarkOf(r.id); bm.textContent = b ? '★' : '☆'; bm.classList.toggle('on', !!b); bm.title = b ? 'הסרת הכוכבית: ' + b.name : 'הוספת כוכבית'; el.classList.toggle('bookmarked', !!b); };
+    bm.onclick = () => {
+      const b = B.bookmarkOf(r.id);
+      if (b) B.removeBookmark(b); else B.addBookmark(r, r.cmd.trim());
+      paint();
+      const live = this.term.lineEl(r.id); if (live) B.decorateLine(r, live);
+    };
+    paint();
+  }
+  continueClass(cid) {
+    const app = this.app, c = this.B.cls(cid); if (!c) return;
+    this.closeAll();
+    if (app.mode !== 'sandbox') app.switchTo('sandbox');
+    if (this.B.active !== c.id) {
+      this.B.continueClass(app.envs.sandbox, c);
+      this.term.note('➕ ממשיכים את השיעור "' + c.name + '". כל פקודה מעכשיו מתווספת אליו. `end class` סוגר אותו שוב.', 'ok');
+    }
+    if (app.sidebar.isOpen && !app.sidebar.docked) app.sidebar.close();
+    setTimeout(() => this.term.focus(), 40);
+  }
+  /* ---------- print / PDF ---------- */
+  openPrint(cid) {
+    const B = this.B, o = this.opts;
+    if (!B.classes.length) { this.app.sidebar.flashMsg('אין עדיין שיעורים להדפסה. פותחים אחד עם "שיעור חדש".', '.sd-sbact'); return; }
+    const def = cid || B.active || B.classes[B.classes.length - 1].id;
+    const optsHtml = B.classes.slice().reverse().map(c => '<option value="' + c.id + '"' + (c.id === def ? ' selected' : '') + '>📚 ' + U.esc(c.name) + ' — ' + U.ymd(c.start) + '</option>').join('');
+    const box = this.overlay('sbp', `
+      <div class="sbx-h"><div><div class="sbx-t">🖨 סיכום מעוצב להדפסה / PDF</div><div class="sbx-s">בוחרים מה לכלול, ורואים את הדף משמאל לפני ההדפסה.</div></div><button type="button" class="sbx-x" title="סגירה (Esc)">✕</button></div>
+      <div class="sbp-main">
+        <div class="sbp-opts">
+          <div class="sbp-l">איזה שיעור?</div>
+          <select class="sbp-scope">${optsHtml}<option value="all">📚 כל השיעורים ביחד</option></select>
+          <div class="sbp-l">מה להדפיס?</div>
+          ${Object.keys(SB_MODES).map(k => '<label class="sbp-mode"><input type="radio" name="sbpm" value="' + k + '"' + (o.mode === k ? ' checked' : '') + '><span><b>' + SB_MODES[k].t + '</b><small>' + SB_MODES[k].d + '</small></span></label>').join('')}
+          <div class="sbp-l">תוספות</div>
+          <label class="sbp-chk"><input type="checkbox" class="sbp-out"${o.out ? ' checked' : ''}> הפלט של כל פקודה (מה שהמחשב ענה)</label>
+          <label class="sbp-chk"><input type="checkbox" class="sbp-time"${o.time ? ' checked' : ''}> השעה ליד כל פקודה</label>
+          <div class="sbp-count"></div>
+          <button type="button" class="sbp-go sbx-focus">🖨 הדפסה / שמירה כ-PDF</button>
+          <div class="sbp-tip">בחלון שנפתח בחרו ביעד <b>שמירה כ-PDF</b> (<bdi dir="ltr">Save as PDF</bdi>) כדי לקבל קובץ, או מדפסת כדי להדפיס.</div>
+          <button type="button" class="sbp-txt">⬇ קובץ טקסט מלא (לשליחה למורה או ל-AI)</button>
+        </div>
+        <div class="sbp-prev"><iframe title="תצוגה מקדימה" tabindex="-1"></iframe></div>
+      </div>`);
+    const $ = s => box.querySelector(s);
+    const read = () => {
+      o.mode = (box.querySelector('input[name="sbpm"]:checked') || {}).value || 'clean';
+      o.out = $('.sbp-out').checked; o.time = $('.sbp-time').checked;
+      const v = $('.sbp-scope').value;
+      return v === 'all' ? B.classes.map(c => c.id) : [+v];
+    };
+    const update = () => {
+      const ids = read(), doc = this.doc(ids, o);
+      $('.sbp-count').textContent = doc.n ? doc.n + ' פקודות בדף' + (ids.length > 1 ? ' · ' + ids.length + ' שיעורים' : '') : 'אין פקודות במצב הזה' + (o.mode === 'star' ? ' — עוד לא סימנתם ★ בשיעור הזה.' : '.');
+      $('.sbp-go').disabled = !doc.n;
+      $('.sbp-prev iframe').srcdoc = doc.html;
+      this.last = doc;
+    };
+    box.querySelectorAll('input,select').forEach(e => e.onchange = update);
+    $('.sbp-go').onclick = () => this.print(this.last);
+    $('.sbp-txt').onclick = () => { const ids = read(); const err = this.app.exportLog(ids.length === 1 ? ids[0] : null); if (err) this.app.sidebar.flashMsg(err); };
+    update();
+  }
+  print(doc) {
+    if (!doc || !doc.n) return;
+    const f = document.createElement('iframe');
+    f.className = 'sbp-frame'; f.setAttribute('aria-hidden', 'true');
+    f.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none';
+    f.onload = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { console.warn(e); } setTimeout(() => f.remove(), 120000); };
+    document.body.appendChild(f);
+    f.srcdoc = doc.html;
+  }
+  // the printable page itself: an A4 document, not a log
+  doc(ids, o) {
+    const B = this.B, esc = U.esc;
+    const groups = ids.map(id => B.cls(id)).filter(Boolean).map(c => ({ c, items: this.filter(this.items(c.id), o.mode) }));
+    const n = groups.reduce((a, g) => a + g.items.length, 0);
+    const one = groups.length === 1 ? groups[0].c : null;
+    const title = one ? 'סיכום שיעור: ' + one.name : 'סיכום כל השיעורים';
+    const fileTitle = (one ? 'סיכום ' + one.name : 'סיכום השיעורים') + ' ' + U.ymd(Date.now());
+    const total = groups.reduce((a, g) => a + this.items(g.c.id).length, 0);
+    const stars = groups.reduce((a, g) => a + this.items(g.c.id).filter(x => x.bm).length, 0);
+    const MAXO = 14;
+    const outHtml = it => {
+      if (!o.out || !it.out.length) return '';
+      let ls = it.out; let more = '';
+      if (ls.length > MAXO) { more = '<div class="more">… ועוד ' + (ls.length - MAXO + 2) + ' שורות</div>'; ls = ls.slice(0, MAXO - 2); }
+      return '<pre class="out" dir="ltr">' + esc(ls.join('\n')) + '</pre>' + more;
+    };
+    let num = 0, body = '';
+    for (const g of groups) {
+      const c = g.c;
+      if (!one) body += '<h2 class="cls"><span>📚 ' + esc(c.name) + '</span><small>' + this.when(c) + '</small></h2>';
+      if (!g.items.length) { body += '<p class="none">אין פקודות להצגה בשיעור הזה במצב שנבחר.</p>'; continue; }
+      body += '<ol class="cmds">';
+      for (const it of g.items) {
+        num++;
+        const named = it.bm && it.bm.name && it.bm.name.trim() !== it.cmd.trim();
+        body += '<li class="cmd' + (it.bm ? ' star' : '') + (o.mode === 'full' && this.failed(it) ? ' fail' : '') + '"><div class="num">' + num + '</div><div class="main">'
+          + (named ? '<div class="name">★ ' + esc(it.bm.name) + '</div>' : '')
+          + '<div class="code" dir="ltr"><span class="ps">$</span> ' + esc(it.cmd) + '</div>'
+          + '<div class="tags">' + (it.bm && !named ? '<span class="tg st">★ מסומנת</span>' : '') + (it.n > 1 ? '<span class="tg">הורצה ' + it.n + ' פעמים</span>' : '') + (o.mode === 'full' && this.failed(it) ? '<span class="tg bad">נכשלה</span>' : '') + (o.time ? '<span class="tg tm">' + U.hms(it.r.t).slice(0, 5) + '</span>' : '') + '</div>'
+          + outHtml(it) + '</div></li>';
+      }
+      body += '</ol>';
+    }
+    const used = [];
+    for (const g of groups) for (const it of g.items) { const w = it.cmd.trim().replace(/^sudo\s+/, '').split(/[\s|;&]/)[0]; if (w && !used.includes(w)) used.push(w); }
+    const meta = one ? this.when(one) : groups.length + ' שיעורים · ' + U.ymd(groups[0].c.start) + ' – ' + U.ymd(groups[groups.length - 1].c.start);
+    const html = `<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>${esc(fileTitle)}</title><style>
+@page{size:A4;margin:14mm 13mm 16mm}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI","Heebo","Assistant",Arial,sans-serif;color:#1d2430;background:#fff;font-size:12.5pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{max-width:780px;margin:0 auto;padding:18px 18px 30px}
+.cover{background:linear-gradient(135deg,#0f2a3d,#174a5e 60%,#1f6f6a);color:#fff;border-radius:14px;padding:20px 22px 18px;position:relative;overflow:hidden}
+.cover:after{content:"🏖";position:absolute;left:18px;top:10px;font-size:54px;opacity:.25}
+.brand{font-size:10pt;letter-spacing:.3px;opacity:.85}
+h1{margin:6px 0 4px;font-size:21pt;line-height:1.2}
+.meta{opacity:.9;font-size:10.5pt}
+.pills{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.16);border-radius:20px;padding:2px 10px;font-size:9.5pt}
+h2.cls{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:22px 0 8px;padding-bottom:4px;border-bottom:2px solid #d9e6ee;font-size:14pt;color:#174a5e;break-after:avoid}
+h2.cls small{font-size:9.5pt;color:#7a8794;font-weight:normal}
+ol.cmds{list-style:none;margin:14px 0 0;padding:0}
+li.cmd{display:flex;gap:10px;margin:0 0 9px;break-inside:avoid;page-break-inside:avoid}
+.num{flex:none;width:26px;height:26px;border-radius:50%;background:#e8f1f5;color:#174a5e;font-weight:700;font-size:10pt;display:flex;align-items:center;justify-content:center;margin-top:3px}
+li.star .num{background:#f6e7b8;color:#7a5600}
+.main{flex:1;min-width:0;border:1px solid #e1e8ed;border-radius:10px;padding:7px 10px 8px;background:#fbfdfe}
+li.star .main{border-color:#ecd48a;background:#fffbef;border-right:4px solid #e0b331}
+li.fail .main{border-color:#f1c4c4;background:#fff7f7}
+.name{font-weight:700;color:#7a5600;font-size:11.5pt;margin-bottom:4px}
+.code{font-family:"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;font-size:11.5pt;background:#102030;color:#e9f3f7;border-radius:7px;padding:5px 10px;white-space:pre-wrap;word-break:break-all;text-align:left}
+.ps{color:#5fd3a0;font-weight:700}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
+.tags:empty{display:none}
+.tg{font-size:8.5pt;background:#eef2f5;color:#55616d;border-radius:10px;padding:0 8px}
+.tg.st{background:#f6e7b8;color:#7a5600}.tg.bad{background:#fde0e0;color:#a52a2a}.tg.tm{direction:ltr}
+pre.out{margin:5px 0 0;font-family:"Cascadia Mono",Consolas,monospace;font-size:9.5pt;color:#3b4652;background:#f1f5f8;border-left:3px solid #c9d6df;border-radius:4px;padding:4px 8px;white-space:pre-wrap;word-break:break-all;text-align:left}
+.more{font-size:9pt;color:#8a96a2;margin-top:2px}
+.none{color:#7a8794;font-style:italic}
+.used{margin-top:20px;border:1px dashed #c9d6df;border-radius:10px;padding:9px 12px;break-inside:avoid}
+.used b{color:#174a5e}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;direction:ltr;justify-content:flex-end}
+.chip{font-family:Consolas,monospace;font-size:10pt;background:#e8f1f5;color:#174a5e;border-radius:6px;padding:1px 8px}
+.foot{margin-top:22px;text-align:center;color:#9aa5af;font-size:9pt}
+</style></head><body><div class="page">
+<div class="cover"><div class="brand">🏖 שדה החול · סימולטור טרמינל Linux</div><h1>${esc(title)}</h1><div class="meta">${meta}</div>
+<div class="pills"><span class="pill">${SB_MODES[o.mode].t}</span><span class="pill">${n} פקודות בדף</span><span class="pill">${total} פקודות בשיעור${groups.length > 1 ? 'ים' : ''}</span><span class="pill">${stars} ★</span></div></div>
+${body || '<p class="none">אין פקודות להצגה.</p>'}
+${used.length ? '<div class="used"><b>הפקודות שתרגלתם:</b><div class="chips">' + used.map(w => '<span class="chip">' + esc(w) + '</span>').join('') + '</div></div>' : ''}
+<div class="foot">נוצר בסימולטור הטרמינל · ${U.ymd(Date.now())} ${U.hms(Date.now()).slice(0, 5)}</div>
+</div></body></html>`;
+    return { html, n };
+  }
+}
+
 /* filled in by deploy.py with the GitHub Pages address; empty in a local build */
 const SITE_URL = 'https://yossiyosko-lgtm.github.io/linux-terminal-trainer/';
 /* ===================== app.js — the application: two isolated environments, routing, bookmarks UI ===================== */
@@ -11885,6 +12270,7 @@ class App {
     this.sound = new Sound(this);
     this.mentor = new Mentor(this);
     this.sbTour = new SandboxTour(this);
+    this.studio = new SbStudio(this);
     this.mentor.renderSoundBtn();
   }
   get active() { return this.envs[this.mode]; }
@@ -11908,7 +12294,7 @@ class App {
     this.envs.sandbox.init({ setup: fs => { sput(fs, HOME + '/README.sandbox', 'שדה חול: סביבה נפרדת לגמרי מהקורס. כאן מתרגלים חופשי ומתעדים שיעורים.\n'); } });
     this.applyTs();
     this.switchTo(this.settings.mode === 'sandbox' ? 'sandbox' : 'course', true);
-    if (!this.envs.sandbox.term.model.some(r => r.k === 'note' && /^שדה החול — טרמינל נפרד/.test(r.p))) this.envs.sandbox.term.note('שדה החול — טרמינל נפרד: קבצים, היסטוריה, משתנים וכינויים משלו. `start class <שם>` פותח שיעור, `end class` סוגר. ☆ ליד שורת פקודה = סימניה. `export` לייצוא. `course` חוזר לקורס.', 'info');
+    if (!this.envs.sandbox.term.model.some(r => r.k === 'note' && /^שדה החול — טרמינל נפרד/.test(r.p))) this.envs.sandbox.term.note('שדה החול — טרמינל נפרד: קבצים, היסטוריה, משתנים וכינויים משלו. `start class <שם>` פותח שיעור, `end class` סוגר. ☆ ליד שורת פקודה = כוכבית. `print` מדפיס סיכום מעוצב. Ctrl+B פותח את תפריט שדה החול. `course` חוזר לקורס.', 'info');
     if (this.settings.sidePinned && this.settings.sideOpen !== false) this.sidebar.open();
     this.course.start();
     if (this.mode === 'sandbox') this.sbTourMaybe();
@@ -11964,8 +12350,25 @@ class App {
     if (!restored && rec.c === undefined && this.book.active) rec.c = this.book.active;
     this.book.decorateLine(rec, el);
   }
+  // the sandbox menu's "new lesson" box: like typing start class, with a line in the terminal
+  newClass(name) {
+    if (this.mode !== 'sandbox') this.switchTo('sandbox');
+    const env = this.envs.sandbox, c = this.book.startClass(env, name);
+    env.term.note('📝 שיעור "' + c.name + '" נפתח. כל פקודה מעכשיו נשמרת בו. ☆ ליד פקודה = כוכבית. בסוף: "■ סיום השיעור" בתפריט, או `end class`.', 'ok');
+    if (this.sidebar.isOpen && !this.sidebar.docked) this.sidebar.close();
+    setTimeout(() => env.term.focus(), 40);
+    return c;
+  }
+  resetSandbox() {
+    if (!window.confirm('למחוק את כל שדה החול: קבצים, יומן, שיעורים וכוכביות? הקורס וההתקדמות בו לא ייפגעו. לא ניתן לבטל.')) return;
+    const B = this.book;
+    this.envs.sandbox.save = () => {}; clearTimeout(this.envs.sandbox.saveTimer); B.save = () => {};
+    ['lts.sandbox.fs', 'lts.sandbox.meta', 'lts.sandbox.book'].forEach(k => { try { localStorage.removeItem(k); } catch (e) { } });
+    location.reload();
+  }
   onCommand(env, line) { if (env.kind === 'course') this.course.onCommand(line); else this.sbLine = line; }
   async afterCommand(env) {
+    if (env.kind === 'sandbox') { const m = env.term.model; for (let i = m.length - 1; i >= 0; i--) if (m[i].k === 'cmd' && m[i].cmd && m[i].cmd.trim()) { if (m[i].st === undefined) m[i].st = env.shell.status; break; } }
     if (env.kind === 'sandbox' && this.sbTour.on) this.sbTour.onCommand(this.sbLine || '', env.shell.status);
     if (env.kind === 'course') { try { await this.course.afterCommand(env.shell.status); } catch (e) { console.error(e); } }
     if (this.sidebar.isOpen) this.sidebar.refreshTree();
@@ -12093,7 +12496,7 @@ class App {
         say('קורס: בשיעור — Enter ממשיך, `back` חוזר צעד. `lesson` באמצע המשימות — הצצה בשיעור, ו-`resume` (או Esc) — חזרה בדיוק למשימה. אחריו — `tasks` `check` `hint` `next` · מענה לשאלה: מספר בלבד (למשל `2`) · `lesson` חזרה על השיעור · `chapters` `goto N` · `restart-chapter` · `reset-course`', 'body');
         say('`reset-all` — איפוס של הכול והתחלה מחדש · `sound on|off` — צלילים · `menu` (או Ctrl+B) — תפריט · `fullscreen` (או Alt+Enter) — מסך מלא · `tour` — הדרכת השימוש (שלב 0)', 'body');
         say('הדמות והמשחק: `stats` (דרגה, XP ותגים) · `story` (הסיפור של הפרק שוב) · `mentor on|off` · `fx on|off` (אנימציות)', 'body');
-        say('שדה חול: `start class <שם>` `end class` `classes` `bookmarks` `bookmark [שם]` `export bookmarks|log [שם או מספר שיעור]|all` `reset-sandbox`', 'body');
+        say('שדה חול: `start class <שם>` `end class` `continue class <שם>` `classes` `bookmarks` `bookmark [שם]` `print` (סיכום מעוצב / PDF) `export bookmarks|log [שם או מספר שיעור]|all` `reset-sandbox`', 'body');
         say('`download-app` — הורדת האפליקציה כקובץ HTML יחיד.', 'body');
         return 0;
       },
@@ -12203,6 +12606,24 @@ class App {
           if (argv[1] !== 'class' || argv.length < 3) { say('שימוש: `start class <שם השיעור>`', 'err'); return 2; }
           const c = B.startClass(env, argv.slice(2).join(' '));
           say('שיעור "' + c.name + '" נפתח. כל שורה מעכשיו משויכת אליו. ☆ ליד פקודה = סימניה.', 'ok');
+          return 0;
+        },
+        continue(sh, argv) {
+          if (argv[1] !== 'class' || argv.length < 3) { say('שימוש: `continue class <שם השיעור או מספרו>` — `classes` מציג את הרשימה.', 'err'); return 2; }
+          const name = argv.slice(2).join(' ');
+          const c = B.classes.filter(x => x.name === name).pop() || (/^\d+$/.test(name) ? B.classes[Number(name) - 1] : null);
+          if (!c) { say('אין שיעור בשם "' + name + '". `classes` מציג את הרשימה.', 'err'); return 1; }
+          if (B.active === c.id) { say('השיעור "' + c.name + '" כבר פתוח.'); return 0; }
+          B.continueClass(env, c);
+          say('➕ ממשיכים את השיעור "' + c.name + '". כל פקודה מעכשיו מתווספת אליו.', 'ok');
+          return 0;
+        },
+        print(sh, argv) {
+          let c = null;
+          if (argv[1] === 'class' && argv.length > 2) { const name = argv.slice(2).join(' '); c = B.classes.filter(x => x.name === name).pop() || (/^\d+$/.test(name) ? B.classes[Number(name) - 1] : null); if (!c) { say('אין שיעור בשם "' + name + '".', 'err'); return 1; } }
+          if (!B.classes.length) { say('עוד אין שיעורים להדפסה. `start class <שם>` פותח אחד.', 'err'); return 1; }
+          app.studio.openPrint(c ? c.id : B.active);
+          say('🖨 נפתח חלון הסיכום: בוחרים מה להדפיס, ואז "הדפסה / שמירה כ-PDF".', 'ok');
           return 0;
         },
         end(sh, argv) {
