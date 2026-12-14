@@ -367,13 +367,24 @@ body.side-docked .sd-grip:hover,body.sd-drag .sd-grip{background:rgba(91,140,255
 body.sd-drag,body.sd-drag *{cursor:ew-resize!important;user-select:none}
 
 /* ---------- full screen button (top left) ---------- */
-.fs-btn{position:fixed;top:8px;left:12px;z-index:20;display:flex;align-items:center;gap:4px;background:#1b2533;color:#e6edf3;border:1px solid #3e5674;border-radius:9px;padding:6px 12px;font-size:14px;font-family:system-ui,'Segoe UI',Arial,sans-serif;font-weight:600;cursor:pointer;direction:rtl;box-shadow:0 3px 10px rgba(0,0,0,.4);transition:background .15s,transform .15s}
+.fs-btn{display:flex;align-items:center;gap:4px;background:#1b2533;color:#e6edf3;border:1px solid #3e5674;border-radius:9px;padding:6px 12px;font-size:14px;font-family:system-ui,'Segoe UI',Arial,sans-serif;font-weight:600;cursor:pointer;direction:rtl;box-shadow:0 3px 10px rgba(0,0,0,.4);transition:background .15s,transform .15s}
 .fs-btn:hover{background:#26354a;border-color:#5b8cff;transform:translateY(-1px)}
 .fs-btn:focus-visible{outline:2px solid #f9e27d;outline-offset:2px}
 .fs-ic{font-size:16px;line-height:1}
 body.is-fs .fs-btn{opacity:.55}
 body.is-fs .fs-btn:hover{opacity:1}
 @media (max-width:640px){.fs-lbl{display:none}.fs-btn{padding:5px 9px}}
+
+/* ---------- the sandbox tour borrows Bit's panel ---------- */
+#app.sb-tour.mt-on .mentor{display:flex}
+#app.sb-tour.mt-on .term.sandbox{bottom:var(--st-h)}
+#app.sb-tour.mt-on.mt-min .term.sandbox{bottom:var(--mt-min-st)}
+#app.sb-tour .mt-hud{visibility:hidden}
+
+.tl-bar{position:fixed;top:8px;left:12px;z-index:20;display:flex;gap:8px;direction:ltr}
+.site-btn{display:flex;align-items:center;gap:4px;background:#14532d;color:#fff;border:1px solid #22c55e;border-radius:9px;padding:6px 12px;font-size:14px;font-family:system-ui,'Segoe UI',Arial,sans-serif;font-weight:600;cursor:pointer;direction:rtl;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.site-btn:hover{background:#166534}
+body.side-docked .tl-bar{left:12px}
 
 </style>
 </head>
@@ -521,6 +532,41 @@ const U = (() => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   return { esc, pad2, hms, ymd, heb, download, shq, globToRe, fnmatch, hasGlob, unescapeGlob, collator, lsDate, fullDate, dateCmd, byteLen, storage, sleep, MON, DAY };
 })();
+
+/* ===================== progress snapshots: carried inside a downloaded file, or to the site in the link's #fragment ===================== */
+const Progress = {
+  KEY: 'lts.',
+  collect() {
+    const data = {};
+    try { for (const k of Object.keys(localStorage)) if (k.startsWith(this.KEY)) data[k] = localStorage.getItem(k); } catch (e) { }
+    return { v: 1, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t: Date.now(), data };
+  },
+  apply(snap) {
+    if (!snap || !snap.data) return false;
+    try {
+      Object.keys(localStorage).filter(k => k.startsWith(this.KEY)).forEach(k => localStorage.removeItem(k));
+      for (const [k, v] of Object.entries(snap.data)) if (k.startsWith(this.KEY) && typeof v === 'string') localStorage.setItem(k, v);
+      return true;
+    } catch (e) { return false; }
+  },
+  b64u(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+  unb64u(t) { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; },
+  async pack(snap) {
+    const bytes = new TextEncoder().encode(JSON.stringify(snap));
+    if (window.CompressionStream) {
+      const z = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+      return 'g' + this.b64u(z);
+    }
+    return 'j' + this.b64u(bytes);
+  },
+  async unpack(t) {
+    try {
+      let bytes = this.unb64u(t.slice(1));
+      if (t[0] === 'g') bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+      return JSON.parse(new TextDecoder().decode(bytes));
+    } catch (e) { return null; }
+  }
+};
 
 /* ===================== vfs.js — inode based virtual file system ===================== */
 const ERRMSG = {
@@ -7270,6 +7316,7 @@ class SandboxBook {
     const b = { id: this.nextId++, rec: rec.id, name: name || rec.cmd, cls: rec.c || null, cmd: rec.cmd, t: rec.t };
     this.bookmarks.push(b);
     this.save();
+    if (this.app.sbTour) this.app.sbTour.ui('bookmark');
     return b;
   }
   renameBookmark(b, name) { b.name = name; this.save(); }
@@ -9560,7 +9607,14 @@ const TOUR_BEATS = [
   '## קיצורי מקלדת בטרמינל',
   { code: '↑ / ↓      הפקודות הקודמות שהקלדתם\nTab        השלמה אוטומטית של שם פקודה או קובץ\nCtrl+C     ביטול השורה, או עצירה של פקודה שרצה\nCtrl+L     ניקוי המסך' },
   { $: 'stats', t: 'נסו עכשיו: לחצו על החץ `↑` במקלדת. הפקודה הקודמת תופיע בטרמינל, ואז לחצו Enter כדי להריץ אותה שוב:' },
-  '**שדה החול** הוא טרמינל נפרד לתרגול חופשי. אין בו משימות, והפקודות שלכם נשמרות בו גם אחרי שסוגרים את הדף. נכנסים אליו מהתפריט או עם הפקודה `sandbox`, וחוזרים עם `course`.',
+  '## 🏖 שדה החול — המחברת החכמה שלכם לשיעורים',
+  'מכירים את זה שבשיעור צריך להתקין WSL, Ubuntu ו-Java, ותמיד משהו לא עובד? בשדה החול **לא מורידים ולא מתקינים כלום**. פותחים את האתר, ויש לכם טרמינל לינוקס מוכן לשיעור, בכל מחשב.',
+  'הוא גם **בטוח לגמרי**: הכול רץ בתוך הדפדפן. אפשר לטעות, למחוק ולנסות כל פקודה, בלי שום סיכון למחשב האמיתי שלכם.',
+  'והכי שווה: הוא **מסכם בשבילכם את השיעור**. פותחים שיעור בשם, כל פקודה נשמרת, מסמנים ☆ את החשובות, ובסוף מורידים דף סיכום מסודר של כל הפקודות. ככה זוכרים הכול, וגם יש ממה לחזור לפני מבחן. ספרו לחברים מהכיתה 😉',
+  { t: 'איך נכנסים? בתפריט, הכפתור **"שדה חול"** בראש התפריט, או הפקודה `sandbox` כאן בטרמינל. חוזרים לקורס עם הכפתור **"קורס"** או הפקודה `course`.', spot: '.fab' },
+  'בפעם הראשונה שתיכנסו, אני אחכה לכם שם עם הדרכה קצרה על כל הכלים: איך פותחים שיעור, מסמנים פקודות ומורידים סיכום.',
+  '> שדה החול: בלי התקנות, בלי סיכון, וסיכום אוטומטי של כל שיעור. נכנסים עם `sandbox` או מהתפריט.',
+  'ואל דאגה: מה שקורה בשדה החול לא משנה כלום כאן. כשתחזרו לקורס, אני מחכה לכם בדיוק במקום שבו עצרתם.',
   { first: true, t: 'זהו, אתם מוכנים! ההדרכה הזאת תמיד זמינה בתפריט, או עם הפקודה `tour`. ועכשיו הסיפור מתחיל 🚀' },
   { first: false, t: 'זהו! חוזרים בדיוק למה שעשיתם קודם.' }
 ];
@@ -10974,15 +11028,17 @@ class Mentor {
     this.chipEl = el.querySelector('.mt-chip');
     this.ffBtn = el.querySelector('.mt-ff');
     this.retBtn = el.querySelector('.mt-ret');
-    this.ffBtn.addEventListener('click', e => { e.stopPropagation(); this.finishTyping(); this.app.course.lessonJump(5); });
-    this.retBtn.addEventListener('click', e => { e.stopPropagation(); this.app.course.resumeWork(); });
-    this.prevBtn.addEventListener('click', e => { e.stopPropagation(); this.app.course.lessonPrev(); });
-    this.fwdBtn.addEventListener('click', e => { e.stopPropagation(); if (this.finishTyping()) return; const c = this.app.course; c.lessonNext(!!(c.tryWait && c.tryMiss >= 2)); });
+    // the panel's buttons drive the sandbox tour while it is on screen, otherwise the course lesson
+    const sb = () => (this.app.sbTour && this.app.sbTour.on && this.app.mode === 'sandbox') ? this.app.sbTour : null;
+    this.ffBtn.addEventListener('click', e => { e.stopPropagation(); this.finishTyping(); if (sb()) sb().jump(5); else this.app.course.lessonJump(5); });
+    this.retBtn.addEventListener('click', e => { e.stopPropagation(); if (sb()) sb().finish(); else this.app.course.resumeWork(); });
+    this.prevBtn.addEventListener('click', e => { e.stopPropagation(); if (sb()) sb().prev(); else this.app.course.lessonPrev(); });
+    this.fwdBtn.addEventListener('click', e => { e.stopPropagation(); if (this.finishTyping()) return; if (sb()) return sb().next(); const c = this.app.course; c.lessonNext(!!(c.tryWait && c.tryMiss >= 2)); });
     el.querySelector('.mt-snd').addEventListener('click', () => this.app.sound.set(!this.app.sound.on));
     el.querySelector('.mt-menu').addEventListener('click', e => { e.stopPropagation(); this.app.sidebar.toggle(); });
     // clicks must never steal the terminal's keyboard focus
     el.addEventListener('mousedown', e => e.preventDefault());
-    this.bub.addEventListener('click', () => { if (this.stage) { if (!this.finishTyping() && !this.app.course.tryWait) this.app.course.lessonNext(); } else this.advance(); });
+    this.bub.addEventListener('click', () => { if (sb()) { if (!this.finishTyping() && !sb().wait) sb().next(); return; } if (this.stage) { if (!this.finishTyping() && !this.app.course.tryWait) this.app.course.lessonNext(); } else this.advance(); });
     this.av.addEventListener('click', () => { this.mood('wow', 900); this.pop(); });
     this.minBtn = el.querySelector('.mt-min-btn');
     this.minBtn.addEventListener('click', e => { e.stopPropagation(); this.setMin(!this.app.settings.mentorMin); });
@@ -11140,7 +11196,8 @@ class Mentor {
     this.bub.classList.toggle('try', !!b.try);
     this.bub.classList.toggle('sec', !!b.section);
     this.who.textContent = (who === 'noga' ? '📡 ' : '') + cast.name + ' · ' + cast.role + (b.key ? '  ·  💡 חשוב לזכור' : '') + (b.section ? '  ·  📍 נושא חדש' : '') + (b.try ? '  ·  ⌨ תורכם' : '');
-    const review = !!(opts && opts.review), seen = !!(opts && opts.seen), tour = !!(opts && opts.tour);
+    const review = !!(opts && opts.review), seen = !!(opts && opts.seen), tour = !!(opts && opts.tour), sbt = !!(opts && opts.sb);
+    this.sbShown = sbt;
     const waits = !!(b.try || b.wait) && !seen;
     this.setSpot(b.spot);
     // the menu covers this panel on small screens, so during the tour its top strip repeats the step
@@ -11150,13 +11207,13 @@ class Mentor {
       st.querySelector('.sd-tour-t').innerHTML = U.heb(b.t || '') + (b.wait && waits ? '<div class="w">👆 ' + U.heb(b.waitText || '') + '</div>' : '');
       st.querySelector('.sd-tour-next').style.display = waits ? 'none' : '';
     }
-    this.prog.textContent = tour ? '🎓 שלב 0 · ' + (i + 1) + '/' + n : review ? '👁 הצצה · ' + (i + 1) + '/' + n : 'שלב ' + (i + 1) + ' מתוך ' + n;
+    this.prog.textContent = sbt ? '🏖 הדרכת שדה החול · ' + (i + 1) + '/' + n : tour ? '🎓 שלב 0 · ' + (i + 1) + '/' + n : review ? '👁 הצצה · ' + (i + 1) + '/' + n : 'שלב ' + (i + 1) + ' מתוך ' + n;
     this.prevBtn.disabled = i === 0;
-    this.app.root.classList.toggle('mt-review', review || tour);
-    this.retBtn.textContent = tour ? (this.app.course.tourFirst ? 'דלגו על ההדרכה ⏭' : '↩ חזרה') : '↩ למשימה';
+    this.app.root.classList.toggle('mt-review', review || tour || sbt);
+    this.retBtn.textContent = sbt ? 'דלגו על ההדרכה ⏭' : tour ? (this.app.course.tourFirst ? 'דלגו על ההדרכה ⏭' : '↩ חזרה') : '↩ למשימה';
     this.ffBtn.disabled = i >= n - 1;
     this.fwdBtn.classList.toggle('wait', waits);
-    this.fwdBtn.textContent = waits ? (b.wait ? 'מחכה לכם 👆' : 'מחכה לפקודה ⌨') : (i === n - 1 ? (tour ? (this.app.course.tourFirst ? 'מתחילים! ⏎' : 'סיום ⏎') : review ? 'חזרה למשימה ⏎' : 'יאללה לעבודה ⏎') : 'הבא ⏎');
+    this.fwdBtn.textContent = waits ? (b.wait ? 'מחכה לכם 👆' : 'מחכה לפקודה ⌨') : (i === n - 1 ? (sbt ? 'סיום ⏎' : tour ? (this.app.course.tourFirst ? 'מתחילים! ⏎' : 'סיום ⏎') : review ? 'חזרה למשימה ⏎' : 'יאללה לעבודה ⏎') : 'הבא ⏎');
     if (b.wait) {
       this.code.innerHTML = '<div class="mt-code-note' + (waits ? '' : ' done') + '" dir="rtl">' + (waits ? '👆 ' + U.heb(b.waitText || 'עשו את זה עכשיו') : '✔ כבר עשיתם את זה — אפשר להמשיך') + '</div>';
       this.code.classList.add('on');
@@ -11536,7 +11593,7 @@ class Sidebar {
           <tr><td><code>guide</code></td><td>רשימת כל הפקודות של הסימולטור</td></tr>
         </table></div></details>
       <details class="sd-sec" data-k="bonus"><summary>פקודות בונוס</summary><div class="sd-bonus"></div></details>
-      <div class="sd-foot"><button type="button" class="sd-dl">⬇ הורדת האפליקציה (HTML)</button></div>`;
+      <div class="sd-foot sd-ctl"><button type="button" class="sd-site">🌐 לאתר המתעדכן, עם ההתקדמות</button><button type="button" class="sd-dl" title="קובץ אחד שעובד גם בלי אינטרנט, עם ההתקדמות שלכם עד עכשיו">⬇ הורדת האפליקציה + ההתקדמות</button><button type="button" class="sd-lnk" title="קובץ קיצור דרך לשולחן העבודה שתמיד פותח את האתר">🔗 קיצור דרך לאתר</button></div>`;
     document.body.appendChild(this.el);
     // Ctrl+B and Esc work wherever the focus is (terminal, menu, or nowhere)
     window.addEventListener('keydown', e => {
@@ -11566,7 +11623,11 @@ class Sidebar {
     this.el.querySelectorAll('.sd-ctl button').forEach(b => b.onclick = () => this.action(b.dataset.a));
     this.el.querySelector('[data-x="bm"]').onclick = () => this.flashMsg(this.app.exportBookmarks());
     this.el.querySelector('[data-x="log"]').onclick = () => this.flashMsg(this.app.exportLog(null));
-    this.el.querySelector('.sd-dl').onclick = () => this.app.downloadSelf();
+    this.el.querySelector('.sd-dl').onclick = () => { this.app.downloadSelf(); this.flashMsg('הקובץ ירד, וההתקדמות שמורה בתוכו.', '.sd-foot'); };
+    this.el.querySelector('.sd-site').onclick = () => this.app.goToSite();
+    this.el.querySelector('.sd-lnk').onclick = () => this.app.siteShortcut();
+    if (!SITE_URL) this.el.querySelector('.sd-lnk').style.display = 'none';
+    if (!(SITE_URL && location.protocol === 'file:')) this.el.querySelector('.sd-site').style.display = 'none';
     this.el.querySelector('.sd-bonus').innerHTML = '<table>' + BONUS_CMDS.map(([c, d]) => '<tr><td dir="ltr"><code>' + U.esc(c) + '</code></td><td>' + U.esc(d) + '</td></tr>').join('') + '</table>';
     this.el.querySelector('[data-k="tree"]').addEventListener('toggle', () => this.refreshTree());
   }
@@ -11713,6 +11774,72 @@ class Sidebar {
   }
 }
 
+/* ===================== sbtour.js — Bit's guided tour of the sandbox (first visit, or `tour` there) ===================== */
+const SB_TOUR_BEATS = [
+  '## 🏖 ברוכים הבאים לשדה החול',
+  'כאן אני רק מדריך, אין ציונים ואין משימות. זה טרמינל לינוקס נפרד לגמרי מהקורס, עם קבצים, היסטוריה ומשתנים משלו. מה שתעשו כאן לא נוגע במשחק: בקורס אני מחכה לכם בדיוק במקום שבו עצרתם.',
+  'למה זה שווה זהב בשיעורים? 💡 **לא צריך להוריד ולהתקין כלום**: לא WSL, לא Ubuntu ולא Java. פותחים את האתר מכל מחשב, ומתרגלים.',
+  'והוא **בטוח**: הכול רץ בתוך הדפדפן. גם פקודה שמוחקת הכול לא תפגע במחשב האמיתי שלכם. אז נסו, תטעו, ותלמדו.',
+  '## 📒 מסכמים שיעור תוך כדי',
+  { t: 'כשהשיעור בכיתה מתחיל, פותחים "שיעור" עם שם. נסו את זה עכשיו:', $: 'start class דוגמה', ok: /^start\s+class\s+\S/ },
+  'רואים את הקו המפריד? מעכשיו כל פקודה שתריצו נשמרת תחת השיעור הזה.',
+  { t: 'הריצו פקודה כלשהי, למשל:', $: 'pwd', ok: /\S/ },
+  { t: 'פקודה חשובה? לחצו על הכוכב **☆** שליד השורה שלה בטרמינל ותנו לה שם (או הקלידו `bookmark פקודה חשובה`). סמנו עכשיו את הפקודה שהרצתם:', wait: 'bookmark', waitText: 'לחצו על ☆ ליד הפקודה, או הקלידו `bookmark`', spot: '.term.sandbox .bm:not(:empty)' },
+  'יש! ★ סימניה נשמרה. ככה בונים לעצמכם רשימת "פקודות שחייבים לזכור" תוך כדי השיעור.',
+  { t: 'כשהשיעור נגמר, סוגרים אותו:', $: 'end class', ok: /^end\s+class$/ },
+  '## 📚 הסיכום שלכם',
+  { t: 'כל השיעורים והסימניות מחכים לכם בתפריט, תחת **"שיעורים וסימניות"**. לחיצה על סימניה קופצת ישר לשורה שלה.', spot: '.fab' },
+  { t: 'ולפני מבחן? מורידים דף סיכום:', code: 'export bookmarks      כל הסימניות בקובץ אחד\nexport log דוגמה      כל מה שעשיתם בשיעור "דוגמה"\nexport log            כל היומן של שדה החול\nclasses / bookmarks   רשימת השיעורים / הסימניות' },
+  '> `start class <שם>` → עובדים → ☆ על הפקודות החשובות → `end class` → `export bookmarks` לסיכום.',
+  'הכול נשמר בדפדפן גם אחרי שסוגרים את הדף. רוצים לנקות ולהתחיל מחדש? `reset-sandbox`.',
+  'וזהו! לחזרה לקורס: `course`, או הכפתור "קורס" בתפריט. ההדרכה הזאת זמינה שוב עם הפקודה `tour` כאן. תרגול מהנה! 🏖'
+];
+
+class SandboxTour {
+  constructor(app) { this.app = app; this.on = false; this.i = 0; this.max = 0; this.wait = null; }
+  get beats() { return SB_TOUR_BEATS; }
+  get done() { return !!this.app.settings.sbTourDone; }
+  start(again) {
+    this.on = true; this.i = 0; this.max = again ? this.beats.length : 0;
+    this.app.root.classList.add('sb-tour');
+    this.show();
+  }
+  // shown again after a visit to the course (the panel was the course's meanwhile)
+  resume() { if (!this.on) return; this.app.root.classList.add('sb-tour'); this.show(); }
+  pause() { if (!this.on) return; this.app.root.classList.remove('sb-tour'); }
+  show() {
+    const b = lessonBeat(this.beats[this.i]);
+    const seen = this.i < this.max;
+    this.wait = (b.try || b.wait) && !seen ? b : null;
+    this.app.mentor.showBeat(b, this.i, this.beats.length, { sb: true, seen, review: this.max >= this.beats.length });
+    this.app.mentor.sbShown = true;
+  }
+  next(force) {
+    if (!this.on) return;
+    if (this.wait && !force) { this.app.mentor.tryNudge(this.wait); return; }
+    if (this.i >= this.beats.length - 1) return this.finish();
+    this.i++; this.max = Math.max(this.max, this.i); this.show();
+  }
+  prev() { if (this.on && this.i > 0) { this.i--; this.show(); } }
+  jump(n) { for (let k = 0; k < n && this.on && !this.wait && this.i < this.beats.length - 1; k++) { this.i++; this.max = Math.max(this.max, this.i); } if (this.on) this.show(); }
+  finish() {
+    if (!this.on) return;
+    this.on = false; this.wait = null;
+    this.app.settings.sbTourDone = true; this.app.saveSettings();
+    this.app.root.classList.remove('sb-tour');
+    this.app.mentor.stageOff(); this.app.mentor.sbShown = false;
+    const t = this.app.envs.sandbox.term; t.note('🏖 ההדרכה הסתיימה. `tour` מציג אותה שוב, `course` חוזר לקורס.', 'hint'); t.focus();
+  }
+  pass() {
+    if (!this.wait) return;
+    this.wait = null; this.app.mentor.chip('מצוין! ✔', 'happy'); this.app.sound.play('ok');
+    const at = this.i; setTimeout(() => { if (this.on && this.i === at) this.next(); }, 900);
+  }
+  // a command ran in the sandbox
+  onCommand(line, status) { const w = this.wait; if (!this.on || !w || !w.try) return; if (status === 0 && (w.ok ? w.ok.test(line.trim()) : line.trim() === w.try)) this.pass(); }
+  ui(name) { const w = this.wait; if (this.on && w && w.wait === name) this.pass(); }
+}
+
 /* filled in by deploy.py with the GitHub Pages address; empty in a local build */
 const SITE_URL = 'https://yossiyosko-lgtm.github.io/linux-terminal-trainer/';
 /* ===================== app.js — the application: two isolated environments, routing, bookmarks UI ===================== */
@@ -11743,12 +11870,21 @@ class App {
     this.fsBtn.className = 'fs-btn'; this.fsBtn.type = 'button';
     this.fsBtn.onclick = () => this.toggleFullscreen();
     this.fsBtn.addEventListener('mousedown', e => e.preventDefault());
-    root.appendChild(this.fsBtn);
+    const bar = document.createElement('div'); bar.className = 'tl-bar'; bar.appendChild(this.fsBtn);
+    // a downloaded copy gets a permanent way back to the site, progress included
+    if (SITE_URL && location.protocol === 'file:') {
+      const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'site-btn';
+      sb.innerHTML = '🌐<span class="fs-lbl"> לאתר המתעדכן</span>'; sb.title = 'פתיחת האתר המתעדכן, עם ההתקדמות שלכם';
+      sb.onclick = () => this.goToSite(); sb.addEventListener('mousedown', e => e.preventDefault());
+      bar.appendChild(sb);
+    }
+    root.appendChild(bar);
     document.addEventListener('fullscreenchange', () => this.renderFs());
     this.renderFs();
     this.sidebar = new Sidebar(this);
     this.sound = new Sound(this);
     this.mentor = new Mentor(this);
+    this.sbTour = new SandboxTour(this);
     this.mentor.renderSoundBtn();
   }
   get active() { return this.envs[this.mode]; }
@@ -11775,8 +11911,9 @@ class App {
     if (!this.envs.sandbox.term.model.some(r => r.k === 'note' && /^שדה החול — טרמינל נפרד/.test(r.p))) this.envs.sandbox.term.note('שדה החול — טרמינל נפרד: קבצים, היסטוריה, משתנים וכינויים משלו. `start class <שם>` פותח שיעור, `end class` סוגר. ☆ ליד שורת פקודה = סימניה. `export` לייצוא. `course` חוזר לקורס.', 'info');
     if (this.settings.sidePinned && this.settings.sideOpen !== false) this.sidebar.open();
     this.course.start();
+    if (this.mode === 'sandbox') this.sbTourMaybe();
     // an old downloaded copy (opened from disk) points to the always-updated site
-    if (SITE_URL && location.protocol === 'file:') this.active.term.note('🌐 יש גרסה מתעדכנת תמיד של האפליקציה באתר: ' + SITE_URL + ' (ההתקדמות שבקובץ הזה לא עוברת לשם).', 'hint');
+    if (this.isCopy) this.active.term.note('🌐 זה עותק שהורד, והוא לא מתעדכן. הכפתור "🌐 לאתר" למעלה פותח את האתר המתעדכן, וההתקדמות שלכם עוברת איתכם.', 'hint');
     this.envs.course.loop();
     this.envs.sandbox.loop();
     window.addEventListener('beforeunload', () => { this.envs.course.save(); this.envs.sandbox.save(); });
@@ -11793,8 +11930,17 @@ class App {
     this.fab.classList.toggle('sb', kind === 'sandbox');
     document.title = (kind === 'course' ? 'קורס' : 'שדה חול') + ' — סימולטור טרמינל Linux';
     this.sidebar.refresh();
+    // one panel, two owners: Bit's place in the course is never touched by the sandbox, only repainted on return
+    if (this.sbTour && !quiet) {
+      if (kind === 'sandbox') this.sbTourMaybe();
+      else {
+        this.sbTour.pause();
+        if (this.mentor.sbShown || (this.course.lessonOn && !this.mentor.stage)) { this.mentor.sbShown = false; if (this.course.lessonOn) this.course.lessonShow(); else { this.mentor.stageOff(); this.mentor.say(['חזרתם! 🤖 הכול מחכה בדיוק איפה שעצרתם — המשימה שלכם למעלה.'], { mood: 'happy' }); } }
+      }
+    }
     setTimeout(() => { const t = this.active.term; t.scrollBottom(); t.focus(); }, 0);
   }
+  sbTourMaybe() { if (!this.mentor.enabled) return; if (this.sbTour.on) this.sbTour.resume(); else if (!this.sbTour.done) this.sbTour.start(false); }
   // wipe everything (course, game, sandbox, settings) and start over; saving is switched off first so nothing writes back
   resetAll() {
     for (const e of Object.values(this.envs)) { e.save = () => {}; clearTimeout(e.saveTimer); }
@@ -11818,12 +11964,19 @@ class App {
     if (!restored && rec.c === undefined && this.book.active) rec.c = this.book.active;
     this.book.decorateLine(rec, el);
   }
-  onCommand(env, line) { if (env.kind === 'course') this.course.onCommand(line); }
+  onCommand(env, line) { if (env.kind === 'course') this.course.onCommand(line); else this.sbLine = line; }
   async afterCommand(env) {
+    if (env.kind === 'sandbox' && this.sbTour.on) this.sbTour.onCommand(this.sbLine || '', env.shell.status);
     if (env.kind === 'course') { try { await this.course.afterCommand(env.shell.status); } catch (e) { console.error(e); } }
     if (this.sidebar.isOpen) this.sidebar.refreshTree();
   }
   globalKey(e) {
+    // the sandbox tour: Enter on an empty line = next, Esc = skip
+    if (this.mode === 'sandbox' && this.sbTour.on && !this.sidebar.isOpen && this.envs.sandbox.term.mode === 'prompt') {
+      const t = this.envs.sandbox.term;
+      if (e.key === 'Escape') { e.preventDefault(); this.sbTour.finish(); return true; }
+      if (e.key === 'Enter' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && !t.input.buf.trim()) { e.preventDefault(); if (!this.mentor.finishTyping()) this.sbTour.next(); return true; }
+    }
     // while peeking at the lesson, Esc goes straight back to the task
     if (this.mode === 'course' && this.course.lessonOn && (this.course.review || this.course.tour) && e.key === 'Escape' && !this.sidebar.isOpen && this.envs.course.term.mode === 'prompt') { e.preventDefault(); this.course.resumeWork(); return true; }
     // during a lesson, Enter on an empty command line moves the story forward
@@ -11896,7 +12049,26 @@ class App {
     U.download('sandbox-log_' + (c ? this.safeName(c.name) + '_' : '') + this.stamp() + '.txt', t);
     return null;
   }
-  downloadSelf() { U.download('linux-terminal-trainer.html', SELF_HTML, 'text/html'); }
+  flushSaves() { try { for (const e of Object.values(this.envs)) { clearTimeout(e.saveTimer); e.save(); } this.course.save(); this.mentor.save(); this.book.save(); this.saveSettings(); } catch (e) { console.warn(e); } }
+  // the downloaded file carries the progress so far; opening it picks up right here
+  downloadSelf() {
+    this.flushSaves();
+    const snap = Progress.collect();
+    const tag = '<script type="application/json" id="lts-snapshot">' + JSON.stringify(snap).replace(/</g, '\\u003c') + '<' + '/script>';
+    const html = SELF_HTML.replace(/<script type="application\/json" id="lts-snapshot">[\s\S]*?<\/script>\s*/, '').replace('<body>', () => '<body>\n' + tag);
+    U.download('linux-terminal-trainer.html', html, 'text/html');
+  }
+  // from a downloaded copy: open the always-updated site and bring the progress along (in the #fragment, never sent to a server)
+  async goToSite() {
+    if (!SITE_URL) return;
+    this.flushSaves();
+    let url = SITE_URL;
+    try { url += '#import=' + await Progress.pack(Progress.collect()); } catch (e) { }
+    const w = window.open(url, '_blank');
+    if (!w) location.href = url;
+  }
+  siteShortcut() { U.download('סימולטור טרמינל Linux.url', '[InternetShortcut]\r\nURL=' + SITE_URL + '\r\n', 'application/internet-shortcut'); }
+  get isCopy() { return !!SITE_URL && location.protocol === 'file:'; }
   /* ---------- app-level commands ---------- */
   appCommands(env) {
     const app = this;
@@ -11926,10 +12098,11 @@ class App {
         return 0;
       },
       'download-app'() {
-        app.downloadSelf(); say('הקובץ ירד: linux-terminal-trainer.html — עותק לשימוש בלי אינטרנט.');
-        if (SITE_URL) say('שימו לב: העותק הזה לא מתעדכן. הגרסה המתעדכנת תמיד נמצאת באתר: ' + SITE_URL, 'hint');
+        app.downloadSelf(); say('הקובץ ירד: linux-terminal-trainer.html — עותק לשימוש בלי אינטרנט, וההתקדמות שלכם עד עכשיו שמורה בתוכו.');
+        if (SITE_URL) say('העותק לא מתעדכן, אבל יש בו כפתור "🌐 לאתר" שמחזיר לאתר המתעדכן, עם ההתקדמות.', 'hint');
         return 0;
       },
+      site() { if (!SITE_URL) { say('אין כתובת אתר בגרסה הזאת.', 'err'); return 1; } if (location.protocol !== 'file:') { say('אתם כבר באתר: ' + SITE_URL); return 0; } app.goToSite(); return 0; },
       sound(sh, argv) {
         const v = argv[1];
         if (v !== 'on' && v !== 'off') { say('צלילים: ' + (app.sound.on ? 'פעילים' : 'כבויים') + '. שימוש: `sound on` או `sound off`.'); return v ? 2 : 0; }
@@ -12025,6 +12198,7 @@ class App {
     } else {
       const B = this.book;
       Object.assign(cmds, {
+        tour() { app.sbTour.start(app.sbTour.done); return 0; },
         start(sh, argv) {
           if (argv[1] !== 'class' || argv.length < 3) { say('שימוש: `start class <שם השיעור>`', 'err'); return 2; }
           const c = B.startClass(env, argv.slice(2).join(' '));
@@ -12087,11 +12261,38 @@ class App {
 }
 
 /* ===================== main.js — boot ===================== */
-window.addEventListener('DOMContentLoaded', () => {
+// before the app reads anything: a downloaded file carries the progress it was saved with (applied once —
+// `reset-all` then really starts over), and a link from such a file brings its progress to the site
+async function importProgress() {
+  let how = null;
+  const el = document.getElementById('lts-snapshot');
+  if (el) {
+    try {
+      const snap = JSON.parse(el.textContent);
+      if (localStorage.getItem('ltsx.snap') !== snap.id && Progress.apply(snap)) { localStorage.setItem('ltsx.snap', snap.id); how = 'file'; }
+    } catch (e) { }
+  }
+  const m = /^#import=([A-Za-z0-9_-]+)$/.exec(location.hash);
+  if (m) {
+    history.replaceState(null, '', location.pathname + location.search);
+    const snap = await Progress.unpack(m[1]);
+    if (snap) {
+      const has = !!localStorage.getItem('lts.course.progress');
+      if (!has || window.confirm('לטעון את ההתקדמות מהקובץ שהורדתם?\nההתקדמות שכבר שמורה באתר בדפדפן הזה תוחלף בה.')) { if (Progress.apply(snap)) how = 'link'; }
+    } else how = 'bad';
+  }
+  return how;
+}
+window.addEventListener('DOMContentLoaded', async () => {
   try {
+    const imported = await importProgress();
     const app = new App(document.getElementById('app'));
     window.__app = app;
     app.start();
+    const t = app.active.term;
+    if (imported === 'file') t.note('📦 ההתקדמות שנשמרה בקובץ הזה נטענה. רוצים להתחיל מאפס? `reset-all` או "איפוס הכול" בתפריט.', 'ok');
+    if (imported === 'link') t.note('🌐 ההתקדמות מהקובץ עברה לאתר. מכאן ממשיכים כאן, והאתר תמיד מעודכן.', 'ok');
+    if (imported === 'bad') t.note('לא הצלחתי לקרוא את ההתקדמות מהקישור. אפשר לנסות שוב מהקובץ.', 'err');
   } catch (e) {
     console.error(e);
     document.body.insertAdjacentHTML('beforeend', '<pre style="color:#f66;padding:12px">שגיאה בטעינה: ' + String(e && e.stack || e).replace(/</g, '&lt;') + '</pre>');
