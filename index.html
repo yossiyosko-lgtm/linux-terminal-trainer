@@ -9332,6 +9332,7 @@ Object.assign(Course.prototype, {
     if (this.tour) return;
     this.tourBack = first ? null : { lessonOn: !!this.lessonOn, review: !!this.review };
     this.tour = true; this.tourFirst = !!first;
+    if (this.app.settings.mentorMin) this.app.mentor.setMin(false);   // the tour talks from Bit's panel: show it whole
     if (!first) this.tourI = 0; else this.tourI = Math.min(this.state.tourI || 0, TOUR_BEATS.length - 1);
     this.lessonOn = true; this.review = false; this.tryMiss = 0;
     this.emit('tourStart', { first });
@@ -11573,6 +11574,8 @@ class App {
   constructor(root) {
     this.root = root;
     this.settings = Object.assign({ ts: false, mode: 'course' }, U.storage.get('lts.settings') || {});
+    // ui v2: the old collapse button was saved but ignored during lessons; now it works, so start everyone open once
+    if (!this.settings.uiV2) { this.settings.uiV2 = true; this.settings.mentorMin = false; this.saveSettings && U.storage.set('lts.settings', this.settings); }
     this.book = new SandboxBook(this);
     this.course = new Course(this);
     this.envs = {};
